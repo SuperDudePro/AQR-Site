@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import AQR from "./AQR";
+import GradeTracker from "./GradeTracker";
 import DataDetectiveLab from "./DataDetectiveLab";
 import ClassroomPosters from "./ClassroomPosters";
 import ContactPage from "./ContactPage";
@@ -107,6 +108,7 @@ export function pageElement(route: RouteState) {
   if (route.page === "vocabQ4") return <VocabularyPage section="q4" />;
   if (route.page === "posters") return <ClassroomPosters currentHash={`#${route.path}`} />;
   if (route.page === "resources") return <ResourceLibrary />;
+  if (route.page === "gradeTracker") return <GradeTracker />;
   if (route.page === "dataDetective") return <DataDetectiveLab />;
   if (route.page === "contact") return <ContactPage />;
   if (route.page === "q1") return <QuarterDetail quarter="q1" />;
