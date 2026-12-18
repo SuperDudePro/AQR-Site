@@ -1,9 +1,8 @@
 import ResponsiveNav from "./ResponsiveNav";
 import "./GradeTracker.css";
+import { GRADE_TRACKER_YOUTUBE_URL } from "./gradeTrackerVideo";
 
 const folder = "/grade-tracker/";
-const walkthrough = folder + "grade-tracker-walkthrough.mp4";
-const captions = folder + "grade-tracker-captions.vtt";
 const preview = folder + "grade-tracker-preview.webp";
 
 export default function GradeTracker() {
@@ -28,14 +27,13 @@ export default function GradeTracker() {
               <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download grade tracker (.xlsx)</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download field guide (PDF)</a></div>
               <p className="grade-tracker-small">Blank practice template · Excel or Google Sheets · No sign-in or student records required</p>
             </div>
-            <div className="grade-tracker-video-card">
-              <video controls preload="metadata" poster={preview} playsInline width={1280} height={720} aria-label="AQR Grade Tracker walkthrough video">
-                <source src={walkthrough} type="video/mp4" />
-                <track kind="captions" src={captions} srcLang="en" label="English" />
-                Your browser does not support video playback.
-              </video>
-              <div className="grade-tracker-video-caption"><strong>Watch the Grade Tracker walkthrough</strong><span>3:10 · AI-narrated classroom example</span></div>
-            </div>
+            <a className="grade-tracker-video-card" href={GRADE_TRACKER_YOUTUBE_URL} aria-label="Watch the AQR Grade Tracker walkthrough on YouTube">
+              <div className="grade-tracker-video-thumbnail">
+                <img src={preview} width={1280} height={720} alt="" />
+                <span className="grade-tracker-video-play" aria-hidden="true" />
+              </div>
+              <div className="grade-tracker-video-caption"><strong>Watch the Grade Tracker walkthrough on YouTube</strong><span>3:10 · AI-narrated classroom example</span></div>
+            </a>
           </div>
         </section>
         <section className="poster-section poster-section-silver" aria-labelledby="why-tracker">
@@ -74,7 +72,7 @@ export default function GradeTracker() {
         <section className="poster-section poster-section-silver" aria-labelledby="tracker-use">
           <div className="poster-wrap grade-tracker-use">
             <h2 id="tracker-use">How to use the free grade tracker template</h2>
-            <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the video and public field guide using the fictional scores. The walkthrough references the AQR classroom; public visitors can use the downloads here instead.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
+            <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the YouTube walkthrough and public field guide using the fictional scores. The walkthrough references the AQR classroom; public visitors can use the downloads here instead.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
             <p>All downloads are independent public copies. Editing your own workbook cannot change the hosted copy, classroom master, or official grades. Nothing you type in the spreadsheet is submitted to AQR.</p>
             <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download the grade tracker</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download the illustrated instructions</a></div>
           </div>

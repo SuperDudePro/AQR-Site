@@ -5,8 +5,13 @@
 .grade-tracker-actions { display:flex; gap:12px; flex-wrap:wrap; margin:24px 0 14px; }
 .grade-tracker-actions a { min-height:48px; height:auto; padding:11px 18px; text-align:center; }
 .grade-tracker-small { color:#d0dae3; font-size:.9rem; line-height:1.5; }
-.grade-tracker-video-card { background:#142b3d; border:1px solid #5ba4c8; border-radius:14px; overflow:hidden; }
-.grade-tracker-video-card video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#142b3d; }
+.grade-tracker-video-card { display:block; background:#142b3d; border:1px solid #5ba4c8; border-radius:14px; overflow:hidden; text-decoration:none; color:#fff; }
+.grade-tracker-video-card:focus-visible { outline:3px solid #f6d85c; outline-offset:5px; }
+.grade-tracker-video-card:hover .grade-tracker-video-caption strong { text-decoration:underline; }
+.grade-tracker-video-thumbnail { position:relative; display:block; background:#142b3d; }
+.grade-tracker-video-thumbnail img { display:block; width:100%; height:auto; aspect-ratio:16/9; object-fit:cover; }
+.grade-tracker-video-play { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:76px; height:54px; border-radius:14px; background:#c71922; box-shadow:0 3px 18px #0008; display:grid; place-items:center; }
+.grade-tracker-video-play::after { content:""; width:0; height:0; border-top:11px solid transparent; border-bottom:11px solid transparent; border-left:19px solid #fff; margin-left:4px; }
 .grade-tracker-video-caption { display:grid; gap:5px; padding:16px 20px; color:#fff; }
 .grade-tracker-video-caption span { color:#c5dce7; font-size:.9rem; }
 .grade-tracker-concepts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
