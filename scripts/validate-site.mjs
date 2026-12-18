@@ -6,7 +6,7 @@ const ORIGIN = 'https://appliedquantitativereasoning.com';
 const ROOT = process.cwd();
 const PUBLIC = resolve('public');
 const errors = [];
-const assetExts = new Set(['.avif', '.css', '.gif', '.html', '.ico', '.jpeg', '.jpg', '.json', '.pdf', '.png', '.svg', '.txt', '.webp', '.xml', '.zip']);
+const assetExts = new Set(['.avif', '.css', '.gif', '.html', '.ico', '.jpeg', '.jpg', '.json', '.pdf', '.png', '.svg', '.txt', '.webp', '.xml', '.zip', '.xlsx', '.mp4', '.vtt']);
 const sourceExts = new Set(['.css', '.html', '.js', '.jsx', '.mjs', '.ts', '.tsx']);
 const rel = (path) => relative(ROOT, path).split(sep).join('/');
 const fail = (source, target, reason) => errors.push(`${source}: ${target} — ${reason}`);

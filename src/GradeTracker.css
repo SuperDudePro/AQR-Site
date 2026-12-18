@@ -1,0 +1,30 @@
+.grade-tracker-hero { padding: 36px 0 72px; background: #000; color: #fff; }
+.grade-tracker-hero-grid { display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap:clamp(24px,4vw,56px); align-items:center; }
+.grade-tracker-hero h1 { font-size:clamp(2.3rem,4.1vw,4.1rem); line-height:1.07; letter-spacing:-.04em; margin:0; }
+.grade-tracker-lead { font-size:1.15rem; line-height:1.65; margin:24px 0; }
+.grade-tracker-actions { display:flex; gap:12px; flex-wrap:wrap; margin:24px 0 14px; }
+.grade-tracker-actions a { min-height:48px; height:auto; padding:11px 18px; text-align:center; }
+.grade-tracker-small { color:#d0dae3; font-size:.9rem; line-height:1.5; }
+.grade-tracker-video-card { background:#142b3d; border:1px solid #5ba4c8; border-radius:14px; overflow:hidden; }
+.grade-tracker-video-card video { display:block; width:100%; height:auto; aspect-ratio:16/9; background:#142b3d; }
+.grade-tracker-video-caption { display:grid; gap:5px; padding:16px 20px; color:#fff; }
+.grade-tracker-video-caption span { color:#c5dce7; font-size:.9rem; }
+.grade-tracker-concepts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+.grade-tracker-concepts article { background:#fff; border:1px solid #bacada; border-radius:12px; padding:24px; }
+.grade-tracker-concepts h3 { color:#00558a; margin:0 0 10px; font-size:1.3rem; }
+.grade-tracker-concepts p { margin:0; line-height:1.6; }
+.grade-tracker-quote { margin:28px 0 0; border-left:5px solid #00558a; padding:8px 22px; font-size:clamp(1.3rem,2.5vw,2rem); color:#122d44; font-weight:800; }
+.grade-tracker-example { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:center; }
+.grade-tracker-example p, .grade-tracker-use li, .grade-tracker-use p { line-height:1.65; }
+.grade-tracker-table-wrap { padding:18px; border:1px solid #64a3cf; border-radius:12px; background:#102637; color:white; }
+.grade-tracker-table-wrap table { width:100%; border-collapse:collapse; font-size:.93rem; font-variant-numeric:tabular-nums; }
+.grade-tracker-table-wrap caption { text-align:left; font-size:1.1rem; font-weight:700; padding:6px 0 16px; }
+.grade-tracker-table-wrap th,.grade-tracker-table-wrap td { padding:12px 8px; vertical-align:top; border-bottom:1px solid #57778b; text-align:left; }
+.grade-tracker-table-wrap td { text-align:right; white-space:nowrap; }
+.grade-tracker-table-wrap th:first-child { width:55%; }
+.grade-tracker-table-wrap p { color:#d2e4ee; margin:14px 0 0; font-size:.92rem; }
+.grade-tracker-use { max-width:900px; }
+.grade-tracker-use ol { padding-left:23px; }
+.grade-tracker-use li { margin-bottom:10px; }
+@media(max-width: 800px) { .grade-tracker-hero-grid, .grade-tracker-example, .grade-tracker-concepts { grid-template-columns:minmax(0,1fr); } .grade-tracker-hero{ padding-top:24px; padding-bottom:48px; } .grade-tracker-example { gap:25px; } }
+@media(max-width: 420px) { .grade-tracker-table-wrap { padding:10px; } .grade-tracker-table-wrap th,.grade-tracker-table-wrap td { padding:9px 4px; } .grade-tracker-hero .grade-tracker-actions a { width:100%; } }

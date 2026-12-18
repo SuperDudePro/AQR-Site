@@ -45,6 +45,11 @@ export function buildStructuredData(path: string) {
     },
   ];
 
+  if (path === "/grade-tracker") {
+    graph.push({ "@type": "VideoObject", "@id": `${canonicalUrl}#walkthrough`, name: "AQR Grade Tracker Walkthrough", description: "A three-minute tutorial demonstrating honest what-if grade forecasts and actual scores using the AQR grade tracker.", thumbnailUrl: absoluteUrl("/grade-tracker/grade-tracker-preview.webp"), uploadDate: "2026-12-18", duration: "PT3M10S", contentUrl: absoluteUrl("/grade-tracker/grade-tracker-walkthrough.mp4"), isPartOf: { "@id": `${canonicalUrl}#webpage` } });
+    graph.push({ "@type": "LearningResource", "@id": `${canonicalUrl}#resource`, name: "AQR Grade Tracker Spreadsheet", description, learningResourceType: "Spreadsheet template", educationalUse: "Student practice", isAccessibleForFree: true, url: canonicalUrl });
+  }
+
   if (path !== "/") {
     const items: JsonLd[] = [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_ORIGIN}/` },
