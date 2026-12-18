@@ -1,4 +1,5 @@
 import { getRoute, SITE_ORIGIN } from "./routeRegistry";
+import { GRADE_TRACKER_YOUTUBE_URL, GRADE_TRACKER_YOUTUBE_TITLE } from "./gradeTrackerVideo";
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 const COURSE_ID = `${SITE_ORIGIN}/#course`;
 
@@ -46,7 +47,7 @@ export function buildStructuredData(path: string) {
   ];
 
   if (path === "/grade-tracker") {
-    graph.push({ "@type": "VideoObject", "@id": `${canonicalUrl}#walkthrough`, name: "AQR Grade Tracker Walkthrough", description: "A three-minute tutorial demonstrating honest what-if grade forecasts and actual scores using the AQR grade tracker.", thumbnailUrl: absoluteUrl("/grade-tracker/grade-tracker-preview.webp"), uploadDate: "2026-12-18", duration: "PT3M10S", contentUrl: absoluteUrl("/grade-tracker/grade-tracker-walkthrough.mp4"), isPartOf: { "@id": `${canonicalUrl}#webpage` } });
+    graph.push({ "@type": "VideoObject", "@id": `${canonicalUrl}#walkthrough`, name: GRADE_TRACKER_YOUTUBE_TITLE, description: "A three-minute tutorial demonstrating honest what-if grade forecasts and actual scores using the AQR grade tracker.", thumbnailUrl: absoluteUrl("/grade-tracker/grade-tracker-preview.webp"), uploadDate: "2026-12-18", duration: "PT3M10S", url: GRADE_TRACKER_YOUTUBE_URL, embedUrl: "https://www.youtube.com/embed/HLFn0qbYFeA", isPartOf: { "@id": `${canonicalUrl}#webpage` } });
     graph.push({ "@type": "LearningResource", "@id": `${canonicalUrl}#resource`, name: "AQR Grade Tracker Spreadsheet", description, learningResourceType: "Spreadsheet template", educationalUse: "Student practice", isAccessibleForFree: true, url: canonicalUrl });
   }
 
