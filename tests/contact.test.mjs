@@ -89,3 +89,32 @@ test('contact fails closed if Turnstile verifier is missing', async () => {
     for (const key of keys) before[key] === undefined ? delete process.env[key] : process.env[key] = before[key];
   }
 });
+
+
+test('contact rejects oversized tokens, insecure origins and non-success verification HTTP responses', async () => {
+  const keys = ['TURNSTILE_SECRET','RESEND_API_KEY','CONTACT_TO_EMAIL','CONTACT_FROM_EMAIL','KV_REST_API_URL','KV_REST_API_TOKEN'];
+  const before = Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  const oldFetch = globalThis.fetch;
+  let calls=0;
+  try {
+    Object.assign(process.env,{TURNSTILE_SECRET:'test-only', RESEND_API_KEY:'test-only', CONTACT_TO_EMAIL:'owner@example.invalid', CONTACT_FROM_EMAIL:'sender@example.invalid'});
+    delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN;
+    globalThis.fetch=async (url,options)=>{
+      calls++; assert.match(url,/challenges.cloudflare.com/);
+      assert.equal(options.redirect,'error');
+      return {ok:false,status:503,json:async()=>({success:true})};
+    };
+    const valid={name:'Test',email:'reader@example.invalid',message:'Hello','cf-turnstile-response':'test'};
+    let res=responseMock();
+    await handler(requestMock(valid,{origin:'http://appliedquantitativereasoning.com'}),res);
+    assert.equal(res.code,403); assert.equal(calls,0);
+    res=responseMock();
+    await handler(requestMock({...valid,'cf-turnstile-response':'x'.repeat(2049)}),res);
+    assert.equal(res.code,400); assert.equal(calls,0);
+    res=responseMock(); await handler(requestMock(valid),res);
+    assert.equal(res.code,503); assert.equal(calls,1);
+  } finally {
+    globalThis.fetch=oldFetch;
+    for(const k of keys) before[k]===undefined?delete process.env[k]:process.env[k]=before[k];
+  }
+});

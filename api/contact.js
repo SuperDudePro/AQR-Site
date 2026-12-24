@@ -22,7 +22,9 @@ function validSameSiteOrigin(request) {
       .split(",")[0]
       .trim()
       .toLowerCase();
-    return originUrl.host.toLowerCase() === host;
+    const local = originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1";
+    return (originUrl.protocol === "https:" || (local && originUrl.protocol === "http:"))
+      && originUrl.host.toLowerCase() === host;
   } catch {
     return false;
   }
@@ -39,13 +41,7 @@ function requestTooLarge(request) {
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
+  return fetch(url, { ...options, redirect: "error", signal: AbortSignal.timeout(timeoutMs) });
 }
 
 // Durable per-key limit through Upstash/Vercel KV REST when KV_REST_API_URL and KV_REST_API_TOKEN are set.
@@ -101,7 +97,7 @@ async function verifyTurnstile(body, request) {
   if (!secret) return { ok: false, unavailable: true, error: "Verification is temporarily unavailable." };
 
   const token = getString(body, "cf-turnstile-response");
-  if (!token) {
+  if (!token || token.length > 2048) {
     return { ok: false, error: "Please complete the verification challenge and try again." };
   }
 
@@ -122,14 +118,15 @@ async function verifyTurnstile(body, request) {
       }
     );
 
+    if (!verifyResponse.ok) return { ok: false, unavailable: true, error: "Verification is temporarily unavailable." };
     const data = await verifyResponse.json().catch(() => ({ success: false }));
     if (!data || data.success !== true) {
-      console.warn("Turnstile verification failed:", data && data["error-codes"]);
+      console.warn("Turnstile verification failed.");
       return { ok: false, error: "Verification failed. Please try again." };
     }
-  } catch (error) {
-    console.error("Turnstile verification error:", error);
-    return { ok: false, error: "Verification is temporarily unavailable. Please try again shortly." };
+  } catch {
+    console.error("Turnstile verification error.");
+    return { ok: false, unavailable: true, error: "Verification is temporarily unavailable. Please try again shortly." };
   }
 
   return { ok: true };
@@ -229,8 +226,7 @@ export default async function handler(request, response) {
   }
 
   if (!sendResponse.ok) {
-    const errorText = await sendResponse.text();
-    console.error(`Contact email failed (${sendResponse.status}):`, errorText);
+    console.error(`Contact email failed (${sendResponse.status}).`);
     return json(response, 502, { ok: false, error: "Message could not be sent. Please try again later." });
   }
 
