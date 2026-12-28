@@ -55,5 +55,6 @@
       "dest": "/404.html",
       "status": 404
     }
-  ]
+  ],
+  "buildCommand": "npm run build:astro:deploy"
 }
