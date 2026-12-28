@@ -74,7 +74,6 @@ export default function GradeTracker() {
             <h2 id="tracker-use">How to use the free grade tracker template</h2>
             <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the YouTube walkthrough and public field guide using the fictional scores. The walkthrough references the AQR classroom; public visitors can use the downloads here instead.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
             <p>All downloads are independent public copies. Editing your own workbook cannot change the hosted copy, classroom master, or official grades. Nothing you type in the spreadsheet is submitted to AQR.</p>
-            <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download the grade tracker</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download the illustrated instructions</a></div>
           </div>
         </section>
       </main>
