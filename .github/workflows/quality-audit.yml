@@ -42,4 +42,5 @@ jobs:
           path: |
             quality-report.json
             aqr-astro/.work/parity.json
+          include-hidden-files: true
           if-no-files-found: ignore

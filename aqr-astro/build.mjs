@@ -18,7 +18,7 @@ fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(path.join(work, 'empty-public'), { recursive: true });
 run('npm', ['run', 'build'], root, { AQR_ASTRO_TEMPLATE: template });
 assert(fs.existsSync(template), 'Original Vite template was not captured');
-assert(fs.readFileSync(template, 'utf8').includes('<div id="root"></div>'), 'Expected untouched Vite root');
+assert(fs.readFileSync(template, 'utf8').includes('Applied Quantitative Reasoning loading state'), 'Expected untouched Vite root');
 const baseline = inventory(dist);
 const origin = 'https://appliedquantitativereasoning.com';
 const routes = sitemapRoutes(fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8'), origin);
