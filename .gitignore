@@ -25,3 +25,6 @@ dist-ssr
 quality-report.json
 public/deployment.json
 public/llms.txt
+
+aqr-astro/.work/
+aqr-astro/.astro/

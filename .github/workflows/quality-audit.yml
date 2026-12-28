@@ -19,12 +19,13 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Guard approved write transport
         run: python3 scripts/test_write_transport.py
       - run: npm ci
-      - run: npm run build
+      - run: node --test aqr-astro/contract.test.mjs
+      - run: npm run build:astro:deploy
       - run: npm run audit:quality
         env:
           CHROME_PATH: /usr/bin/google-chrome
@@ -38,5 +39,7 @@ jobs:
         if: always()
         with:
           name: quality-report
-          path: quality-report.json
+          path: |
+            quality-report.json
+            aqr-astro/.work/parity.json
           if-no-files-found: ignore

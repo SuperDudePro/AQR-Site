@@ -1,0 +1,18 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+export const prerender = true;
+export function getStaticPaths() {
+  const plan = JSON.parse(fs.readFileSync(path.resolve('.work/plan.json'), 'utf8'));
+  return plan.map(route => ({ params: { route: route === '/' ? undefined : route.slice(1) }, props: { route } }));
+}
+const { route } = Astro.props;
+const root = path.resolve('..');
+const html = execFileSync(process.execPath, ['--import', 'tsx', 'aqr-astro/route-worker.mjs', 'render', route, path.resolve('.work/template.html')], {
+  cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024,
+  env: { ...process.env, NODE_ENV: 'production', TSX_TSCONFIG_PATH: './tsconfig.app.json' }
+});
+if (!html.includes('<div id="root">')) throw new Error('Empty route: ' + route);
+return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+---
