@@ -1,6 +1,5 @@
 import ResponsiveNav from "./ResponsiveNav";
-import { useMemo, useState } from "react";
-import { publishedPosterTypes } from "./posterData";
+import { useState } from "react";
 
 const coreResources = [
   { title: "What Is AQR Math?", kind: "Course page", href: "/why-aqr", summary: "A plain-language explanation of Applied Quantitative Reasoning, what students do in AQR class, and why it is a serious fourth-year math pathway." },
@@ -16,17 +15,13 @@ const coreResources = [
   { title: "Quarter 2 — Track Yourself", kind: "Quarter", href: "/quarter-2", summary: "Self-tracking, surveys, data displays, claims, sampling, bias, and causation." },
   { title: "Quarter 3 — Build a Decision Tool", kind: "Quarter", href: "/quarter-3", summary: "Criteria, tradeoffs, assumptions, weighting, risk, cost, uncertainty, and testing." },
   { title: "Quarter 4 — Don’t Get Played", kind: "Quarter", href: "/quarter-4", summary: "Claims, evidence, source trust, misleading displays, and practical skepticism." },
-  { title: "All Classroom Posters", kind: "Poster collection", href: "/classroom-posters/all", summary: "Every finished AQR poster design in one place." },
+  { title: "Classroom Posters", kind: "Poster collection", href: "/classroom-posters", summary: "Browse the AQR classroom poster collection." },
 ];
 
 export default function ResourceLibrary() {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
-  const resources = useMemo(() => [
-    ...coreResources,
-    ...publishedPosterTypes.map((type) => ({ title: type.title, kind: "Poster category", href: `/classroom-posters/${type.slug}`, summary: `${type.summary} ${type.audienceUse}` })),
-    ...publishedPosterTypes.flatMap((type) => type.posters.map((poster) => ({ title: poster.title, kind: "Poster", href: `/classroom-posters/${type.slug}`, summary: `${type.title}. ${poster.alt}` }))),
-  ], []);
+  const resources = coreResources;
   const normalizedQuery = query.trim().toLowerCase();
   const matches = resources.filter((resource) => {
     const searchable = `${resource.title} ${resource.kind} ${resource.summary}`.toLowerCase();
@@ -39,7 +34,7 @@ export default function ResourceLibrary() {
       <a className="poster-skip-link" href="#resource-main-content">Skip to main content</a>
       <header className="poster-site-header poster-hero"><div className="poster-topbar poster-wrap"><a className="poster-brand" href="/"><span className="poster-brand-mark">AQR</span><span className="poster-brand-name">Applied Quantitative Reasoning</span></a><ResponsiveNav className="poster-topnav" ariaLabel="Resource navigation"><a href="/">Home</a><a href="/why-ai">Why AI?</a><a href="/course-overview">Course Overview</a><a href="/student-guide">Student Guide</a><a href="/vocabulary">Vocabulary</a><a href="/classroom-posters">Posters</a><a href="/resources" aria-current="page">Resources</a></ResponsiveNav></div></header>
       <main className="poster-page" id="resource-main-content">
-        <section className="poster-hero poster-hero-main"><div className="poster-wrap poster-hero-inner"><p className="poster-kicker">Resource Finder</p><h1>Find the AQR page, idea, or poster you need.</h1><p className="poster-hero-lead">Search across course pages, the Student Guide, vocabulary, quarter plans, poster categories, and every finished poster title.</p></div></section>
+        <section className="poster-hero poster-hero-main"><div className="poster-wrap poster-hero-inner"><p className="poster-kicker">Resource Finder</p><h1>Find the AQR page, idea, or poster you need.</h1><p className="poster-hero-lead">Search course pages, student tools, vocabulary, quarter plans, and the classroom poster collection.</p></div></section>
         <section className="poster-section poster-section-silver" aria-labelledby="resource-results-title"><div className="poster-wrap"><div className="poster-section-head poster-section-head-dark"><p className="poster-section-kicker">Search and filter</p><h2 id="resource-results-title">{matches.length} matching resource{matches.length === 1 ? "" : "s"}</h2></div>
           <div className="poster-back-link" style={{ alignItems: "end", flexWrap: "wrap", marginBottom: "2rem" }}><label><span className="poster-card-kicker">Words</span><input aria-label="Search AQR resources" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Sampling, AI, tradeoffs…" /></label><label><span className="poster-card-kicker">Type</span><select aria-label="Filter resource type" value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All resource types</option>{kinds.map((item) => <option key={item} value={item}>{item}</option>)}</select></label></div>
           {matches.length === 0 && <p role="status">No resources match your search. Try different words or choose All resource types.</p>}
