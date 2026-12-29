@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium } from 'playwright-core';
@@ -49,7 +49,20 @@ let serverError = '';
 server.stderr.on('data', (part) => { serverError += part; });
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const failures = [];
-const report = { site: JSON.parse(readFileSync(join(root, 'package.json'))).name, sizes, routes: [] };
+let sourceSha = null;
+try { sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* no checkout identity: explicit null */ }
+const report = { schemaVersion: 1, sourceSha, site: JSON.parse(readFileSync(join(root, 'package.json'))).name, sizes, routes: [], failures };
+const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const scanState = async (page, label, state) => {
+  const result = await page.evaluate((tags) => window.axe.run(document, {
+    runOnly: { type: 'tag', values: tags },
+  }), axeTags);
+  const violations = result.violations.map((item) => ({ id: item.id, impact: item.impact, nodes: item.nodes.map((node) => node.target) }));
+  for (const violation of violations.filter((item) => ['critical', 'serious'].includes(item.impact)))
+    failures.push(`${label} [${state}]: ${violation.impact} ${violation.id} (${violation.nodes.length} nodes)`);
+  const horizontalOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+  return { state, violations, incomplete: result.incomplete.map((item) => item.id), horizontalOverflow };
+};
 const viewports = [
   { name: 'desktop', width: 1365, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -84,9 +97,8 @@ try {
         assert.equal(response?.status(), 200, `${label}: route failed`);
         await page.locator('main').first().waitFor();
         await page.addScriptTag({ content: axeSource });
-        const result = await page.evaluate(() => window.axe.run(document, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
-        }));
+        const initialState = await scanState(page, label, 'initial');
+        const states = [initialState];
         const metrics = await page.evaluate(() => {
           const nav = performance.getEntriesByType('navigation')[0];
           const paints = performance.getEntriesByType('paint');
@@ -110,9 +122,7 @@ try {
           return { label: el?.textContent?.trim().slice(0, 80), visible: Boolean(rect && rect.width && rect.height && rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).opacity !== '0') };
         });
         if (!keyboard.visible) failures.push(`${label}: first keyboard target is not visible`);
-        const violations = result.violations.map((item) => ({ id: item.id, impact: item.impact, nodes: item.nodes.map((node) => node.target) }));
-        for (const violation of violations.filter((item) => ['critical', 'serious'].includes(item.impact)))
-          failures.push(`${label}: ${violation.impact} ${violation.id} (${violation.nodes.length} nodes)`);
+        const violations = initialState.violations;
         // Verify every rendered same-origin image, including lazily loaded poster previews.
         const images = await page.locator('img').evaluateAll((nodes) =>
           nodes.map((node) => ({ src: node.currentSrc || node.src, alt: node.getAttribute('alt') })));
@@ -155,26 +165,57 @@ try {
                 failures.push(`${label}: opened menu has no links`);
               if ((await menuButton.getAttribute('aria-expanded')) !== 'true')
                 failures.push(`${label}: menu expanded state is not announced`);
+              states.push(await scanState(page, label, 'compact-nav-open'));
               await page.keyboard.press('Escape');
               if ((await menuButton.getAttribute('aria-expanded')) !== 'false')
                 failures.push(`${label}: Escape did not close menu`);
             }
           }
         }
+        // Disclosure content is invisible to an initial axe scan. Exercise native
+        // keyboard activation and audit the actual expanded content, then restore it.
+        const closedSummaries = [];
+        for (const summary of await page.locator('details > summary').all()) {
+          if (await summary.evaluate((el) => !el.parentElement.open)) closedSummaries.push(summary);
+        }
+        const disclosureCount = closedSummaries.length;
+        for (const summary of closedSummaries) {
+          await summary.focus();
+          await page.keyboard.press('Enter');
+        }
+        if (disclosureCount) {
+          if (await page.locator('details:not([open]) > summary').count())
+            failures.push(`${label}: keyboard did not open every initially collapsed disclosure`);
+          states.push(await scanState(page, label, 'disclosures-expanded'));
+          for (const summary of closedSummaries) {
+            await summary.focus();
+            await page.keyboard.press('Enter');
+          }
+          if (await page.locator('details:not([open]) > summary').count() !== disclosureCount)
+            failures.push(`${label}: keyboard did not restore disclosure state`);
+        }
         const horizontalOverflow = await page.evaluate(() =>
           Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
+        for (const state of states) {
+          if (viewport.name === 'mobile' && state.horizontalOverflow > 4)
+            failures.push(`${label} [${state.state}]: horizontal overflow ${state.horizontalOverflow}px`);
+        }
         if (viewport.name === 'mobile' && horizontalOverflow > 4) {
           failures.push(`${label}: horizontal overflow ${horizontalOverflow}px`);
         }
-        report.routes.push({ path, viewport: viewport.name, metrics, keyboard, violations, imageCount: images.length, horizontalOverflow, incomplete: result.incomplete.map((item) => item.id) });
+        report.routes.push({ path, viewport: viewport.name, metrics, keyboard, violations, imageCount: images.length, horizontalOverflow, incomplete: initialState.incomplete, states });
         console.log(`${label}: axe ${violations.length} violations, images ${images.length}, overflow ${horizontalOverflow}px, FCP ${metrics.fcpMs}ms, CLS ${metrics.cls}`);
       } catch (error) { failures.push(`${label}: ${error.message}`); }
       finally { await page.close(); }
       }
     }
   } finally { await browser.close(); }
+} catch (error) {
+  failures.push(`Audit infrastructure: ${error.message}`);
+  throw error;
 } finally {
   try { process.kill(-server.pid); } catch { /* preview already exited */ }
+  report.status = failures.length ? 'FAIL' : report.routes.length === routes.length * viewports.length ? 'PASS' : 'INCOMPLETE';
   writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
 }
 if (failures.length) { console.error(failures.join('\n')); process.exitCode = 1; }
