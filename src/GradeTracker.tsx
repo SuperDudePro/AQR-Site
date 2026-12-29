@@ -1,4 +1,4 @@
-import ResponsiveNav from "./ResponsiveNav";
+import PrimaryNav from "./PrimaryNav";
 import "./GradeTracker.css";
 import { GRADE_TRACKER_YOUTUBE_URL } from "./gradeTrackerVideo";
 
@@ -12,9 +12,7 @@ export default function GradeTracker() {
       <header className="poster-site-header poster-hero">
         <div className="poster-topbar poster-wrap">
           <a className="poster-brand" href="/"><span className="poster-brand-mark">AQR</span><span className="poster-brand-name">Applied Quantitative Reasoning</span></a>
-          <ResponsiveNav className="poster-topnav" ariaLabel="Site navigation">
-            <a href="/">Home</a><a href="/why-aqr">Why AQR</a><a href="/course-overview">Course Overview</a><a href="/resources">Resources</a><a href="/grade-tracker" aria-current="page">Grade Tracker</a>
-          </ResponsiveNav>
+          <PrimaryNav className="poster-topnav" ariaLabel="Site navigation" />
         </div>
       </header>
       <main id="tracker-main">

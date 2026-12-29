@@ -148,8 +148,8 @@ try {
         await page.waitForURL(/\/course-overview$/);
         assert.ok(await page.getByRole("heading", { name: "A clear look at how AQR is built." }).isVisible(), "Legacy quarter navigation must update actual page content");
         await page.goto(`${origin}/quarter-2`, { waitUntil: "networkidle" });
-        if (await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("button", { name: /Menu/ }).isVisible()) await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("button", { name: /Menu/ }).click();
-        await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("link", { name: "Home" }).click();
+        // The brand is the single primary Home link on quarter pages.
+        await page.locator(".quarter-brand").click();
         await page.waitForURL(new RegExp(origin.replaceAll(".", "\\.") + "/?$"));
         assert.ok(await page.getByRole("heading", { name: /Applied Quantitative Reasoning/i }).count() > 0);
         await checkLayout(page, viewport.name + " student navigation");

@@ -8,7 +8,7 @@ from verify_calm_dist import ORIGIN, Page, compare, graph_walk, target_route
 ROUTES = ['/', '/resources', '/classroom-posters', '/course-overview', '/student-guide', '/grade-tracker', '/data-detective', '/vocabulary', '/vocabulary/arcade', *[f'/route{i}' for i in range(21)]]
 
 
-def make_dist(folder, *, duplicate_poster=False, extra_hero=False, meta_change=False, orphan=False, baseline=False, collapsed_poster=False):
+def make_dist(folder, *, duplicate_poster=False, extra_hero=False, meta_change=False, orphan=False, baseline=False, collapsed_poster=False, duplicate_download=False):
     folder.mkdir(exist_ok=True)
     sitemap = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{route}</loc></url>' for route in ROUTES) + '</urlset>'
     (folder/'sitemap.xml').write_text(sitemap)
@@ -24,6 +24,9 @@ def make_dist(folder, *, duplicate_poster=False, extra_hero=False, meta_change=F
             body = '<a href="/classroom-posters">Posters</a><a href="/data-detective">Data Detective</a><a href="/grade-tracker">Tracker</a><a href="/student-guide">Guide</a>'
             if duplicate_poster or baseline: body += '<a href="/classroom-posters">More posters</a>'
             if collapsed_poster or baseline: body += '<details><summary>More</summary><a href="/classroom-posters">Collapsed poster link</a></details>'
+        if route == '/grade-tracker':
+            pair = '<a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download grade tracker (.xlsx)</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download field guide (PDF)</a>'
+            body = pair * (2 if baseline or duplicate_download else 1)
         if route == '/course-overview':
             body = ''.join(f'<a href="{r}">{r}</a>' for r in ROUTES[9:] if not ((orphan or baseline) and r == '/route20'))
         description = 'changed' if meta_change and route == '/student-guide' else 'fixture'
@@ -67,6 +70,11 @@ class StaticAudit(unittest.TestCase):
         result = self.run_pair(collapsed_poster=True)
         self.assertFalse(result['pass'])
         self.assertEqual(result['candidate']['resource_all_static_poster_count'], 2)
+
+    def test_duplicate_grade_tracker_download_fails(self):
+        result = self.run_pair(duplicate_download=True)
+        self.assertFalse(result['pass'])
+        self.assertTrue(any('Grade Tracker' in error for error in result['errors']))
 
     def test_metadata_change_fails(self):
         result = self.run_pair(meta_change=True)

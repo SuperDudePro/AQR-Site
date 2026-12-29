@@ -240,6 +240,10 @@ def compare(baseline, candidate):
     if new_ui['resource_default_poster_count'] != 1: errors.append('Default resource main must contain exactly one poster collection link')
     elif target_route('/resources', new_ui['resource_default_poster_links'][0]['href']) not in {'/classroom-posters', '/classroom-posters/all'}:
         errors.append('Default resource poster link leads to a single category, not the complete collection')
+    for file, label in [('aqr-grade-tracker.xlsx', 'Download grade tracker (.xlsx)'), ('aqr-grade-tracker-field-guide.pdf', 'Download field guide (PDF)')]:
+        links = [a for a in cp['/grade-tracker'].anchors if a.href == '/grade-tracker/' + file]
+        if len(links) != 1 or links[0].text != label or 'download' not in links[0].attrs:
+            errors.append(f'Grade Tracker must have one named download for {file}')
     result = {'pass': not errors, 'baseline_routes': len(br), 'candidate_routes': len(cr), 'baseline_unreachable': baseline_unreachable,
               'candidate_unreachable': candidate_unreachable, 'metadata_changes': metadata_changes,
               'baseline': base_ui, 'candidate': new_ui, 'errors': errors,
