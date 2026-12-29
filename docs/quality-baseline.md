@@ -31,3 +31,8 @@ This checklist deliberately keeps judgment-heavy accessibility and performance d
 ## Release audit contract pilot (Wilbert #446)
 
 Run the existing `npm run build:astro:deploy`, `npm run audit:quality`, `npm run test:vocabulary`, and site validation/production smoke workflows; no separate CI schedule is needed. The quality report schema v1 records the checked-out source SHA (null if unavailable), status, failures and each route/viewport's initial and exercised states. Compact navigation is scanned open before Escape closes it; native disclosures are opened and restored through the keyboard, then scanned and checked for mobile overflow. A passing result is not a WCAG certification; keyboard route-focus, screen reader, zoom, documents, privacy and production-specific receipt checks remain explicit review scopes in Wilbert #446. The existing npm high-severity gate is retained for both lockfiles; moderate advisory findings require triage rather than silence. Do not treat a successful scheduled configuration as proof of a future source refresh.
+
+
+## Wilbert shared quality contract v2
+
+Run the existing build and `npm run audit:quality` (Chrome required). CI uploads `quality-report.json` with schema version, source commit, coverage, explicit PASS/FAIL/INCOMPLETE, initial and expanded-state axe results, overflow and site-specific journey evidence. Serious/critical WCAG and best-practice findings, overflow beyond 4px, missing required states and existing asset budgets fail the run. Manual review and external link checks are not certified by a passing report. All sitemap routes and the static syllabus are checked at both desktop and mobile widths. No additional scheduled CI runs are introduced.
