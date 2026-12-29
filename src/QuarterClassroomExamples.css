@@ -1,6 +1,6 @@
 .classroom-examples { scroll-margin-top: 24px; }
 .classroom-examples .quarter-section-head { margin-bottom: 24px; }
-.classroom-example-documents { display: grid; gap: 12px; min-width: 0; }
+.classroom-example-documents { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .classroom-example-document {
   background: #12181f;
   color: #f5f8fb;
@@ -22,7 +22,7 @@
 .classroom-example-body { padding: clamp(14px, 3vw, 28px); min-width: 0; }
 .classroom-example-body h3 { margin: 0 0 16px; font-size: clamp(1.25rem, 2vw, 1.6rem); }
 .classroom-example-body h4 { margin: 25px 0 10px; color: #b9e0ff; font-size: 1.08rem; }
-.classroom-example-scroll { overflow: auto; max-width: 100%; min-width: 0; border: 1px solid #58768b; border-radius: 10px; }
+.classroom-example-scroll { position: relative; overflow: auto; max-width: 100%; min-width: 0; border: 1px solid #58768b; border-radius: 10px; }
 .classroom-example-table { border-collapse: collapse; width: 100%; min-width: 580px; font-size: .94rem; line-height: 1.55; color: #111820; background: #fff; }
 .classroom-example-table caption { padding: 12px; color: #fff; background: #12334c; text-align: left; font-weight: 700; }
 .classroom-example-table th, .classroom-example-table td { padding: 10px 12px; text-align: left; vertical-align: top; border: 1px solid #b8c9d4; }
