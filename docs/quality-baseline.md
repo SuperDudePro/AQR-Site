@@ -27,3 +27,7 @@ The browser audit visits every sitemap route at desktop (1365px) and mobile (390
 - For performance changes, inspect route-specific network requests and image dimensions/delivery, and compare CI LCP/CLS with prior reports. If real-user metrics are available, prefer those for prioritization.
 
 This checklist deliberately keeps judgment-heavy accessibility and performance decisions with a human reviewer. The automated sample does not cover every route, every viewport, or every interaction.
+
+## Release audit contract pilot (Wilbert #446)
+
+Run the existing `npm run build:astro:deploy`, `npm run audit:quality`, `npm run test:vocabulary`, and site validation/production smoke workflows; no separate CI schedule is needed. The quality report schema v1 records the checked-out source SHA (null if unavailable), status, failures and each route/viewport's initial and exercised states. Compact navigation is scanned open before Escape closes it; native disclosures are opened and restored through the keyboard, then scanned and checked for mobile overflow. A passing result is not a WCAG certification; keyboard route-focus, screen reader, zoom, documents, privacy and production-specific receipt checks remain explicit review scopes in Wilbert #446. The existing npm high-severity gate is retained for both lockfiles; moderate advisory findings require triage rather than silence. Do not treat a successful scheduled configuration as proof of a future source refresh.
