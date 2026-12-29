@@ -145,7 +145,8 @@ function ContactPage() {
               <h1 className="contact-title" id="contact-page-title">Questions and comments are welcome.</h1>
             </div>
 
-            <form className="contact-form" onSubmit={handleSubmit}>
+            <p id="contact-privacy">This form sends your name, email, subject, and message to the site owner so they can respond. Please do not include student names, grades, IDs, or other private school information. Current students should use school-approved channels.</p>
+            <form className="contact-form" onSubmit={handleSubmit} aria-describedby="contact-privacy">
               <div className="contact-hidden-field" aria-hidden="true">
                 <label htmlFor="website">Website</label>
                 <input id="website" name="website" tabIndex={-1} autoComplete="off" />
