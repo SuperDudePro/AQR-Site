@@ -42,9 +42,8 @@ jobs:
       - run: npm run test:vocabulary
         env:
           CHROME_PATH: /usr/bin/google-chrome
-      - run: npm run test:data-detective
-        env:
-          CHROME_PATH: /usr/bin/google-chrome
+      - name: Verify unpublished Data Detective Lab is absent from delivered site
+        run: node scripts/verify-data-detective-hidden.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
