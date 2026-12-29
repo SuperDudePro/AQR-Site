@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { chromium } from 'playwright-core';
+import { createReport, scanState as auditState, finishReport } from './quality-contract.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
@@ -10,6 +11,7 @@ const dist = join(root, 'dist');
 // Audit every sitemap route directly so new pages cannot be omitted from a manual list.
 const routes = [...readFileSync(join(root, 'public/sitemap.xml'), 'utf8').matchAll(/<loc>\s*([^<]+)\s*<\/loc>/g)]
   .map(([, loc]) => new URL(loc.trim()).pathname);
+if (!routes.includes('/syllabus.html')) routes.push('/syllabus.html');
 assert.ok(routes.length > 0, 'Quality audit requires at least one sitemap route');
 assert.equal(new Set(routes).size, routes.length, 'Quality routes contain duplicates');
 const baselinePath = join(root, 'scripts/quality-baseline.json');
@@ -49,20 +51,8 @@ let serverError = '';
 server.stderr.on('data', (part) => { serverError += part; });
 const axeSource = readFileSync(join(root, 'node_modules/axe-core/axe.min.js'), 'utf8');
 const failures = [];
-let sourceSha = null;
-try { sourceSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* no checkout identity: explicit null */ }
-const report = { schemaVersion: 1, sourceSha, site: JSON.parse(readFileSync(join(root, 'package.json'))).name, sizes, routes: [], failures };
-const axeTags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const scanState = async (page, label, state) => {
-  const result = await page.evaluate((tags) => window.axe.run(document, {
-    runOnly: { type: 'tag', values: tags },
-  }), axeTags);
-  const violations = result.violations.map((item) => ({ id: item.id, impact: item.impact, nodes: item.nodes.map((node) => node.target) }));
-  for (const violation of violations.filter((item) => ['critical', 'serious'].includes(item.impact)))
-    failures.push(`${label} [${state}]: ${violation.impact} ${violation.id} (${violation.nodes.length} nodes)`);
-  const horizontalOverflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth));
-  return { state, violations, incomplete: result.incomplete.map((item) => item.id), horizontalOverflow };
-};
+const report = createReport({root, site: JSON.parse(readFileSync(join(root, 'package.json'))).name, sizes, failures, coverage: 'all sitemap routes plus static syllabus; desktop and mobile'});
+const scanState = (page, label, state) => auditState(page, label, state, failures);
 const viewports = [
   { name: 'desktop', width: 1365, height: 900 },
   { name: 'mobile', width: 390, height: 844 },
@@ -209,14 +199,73 @@ try {
       finally { await page.close(); }
       }
     }
+    // Synthetic navigation regression; no external form is submitted.
+    const journey = await browser.newPage({viewport: {width: 390, height: 844}});
+    try {
+      await journey.goto(origin + '/grade-tracker', {waitUntil: 'networkidle'});
+      await journey.evaluate(() => {
+        const link = document.createElement('a');
+        link.id = 'quality-journey'; link.href = '/quarter-3?quality=synthetic#classroom-examples';
+        link.textContent = 'Synthetic navigation'; document.body.prepend(link);
+      });
+      await journey.locator('#quality-journey').click();
+      await journey.waitForFunction(() => document.activeElement?.id === 'classroom-examples');
+      assert.equal(new URL(journey.url()).search, '?quality=synthetic');
+      assert.equal(new URL(journey.url()).hash, '#classroom-examples');
+      await journey.goBack();
+      await journey.waitForFunction(() => document.activeElement?.tagName === 'MAIN');
+      assert.equal(new URL(journey.url()).pathname, '/grade-tracker');
+      report.navigation = 'PASS';
+      // Exercise analytics with a local response on the production hostname.
+      // Prevent all external requests: the real analytics provider receives nothing.
+      const analytics = await browser.newPage();
+      try {
+        await analytics.route('**/*', async route => {
+          const url = new URL(route.request().url());
+          if (url.origin === 'https://appliedquantitativereasoning.com') {
+            const response = await analytics.request.get(origin + url.pathname + url.search);
+            await route.fulfill({response});
+          } else await route.abort();
+        });
+        await analytics.goto('https://appliedquantitativereasoning.com/grade-tracker?quality=synthetic#private-test', {waitUntil: 'networkidle', referer: 'https://example.invalid/?ref=synthetic'});
+        await analytics.waitForFunction(() => window.dataLayer?.some(entry => entry[0] === 'event' && entry[1] === 'page_view'));
+        const entries = await analytics.evaluate(() => window.dataLayer.map(entry => Array.from(entry)).filter(entry => entry[0] === 'config' || entry[0] === 'event'));
+        const config = entries.find(entry => entry[0] === 'config')?.[2];
+        const event = entries.find(entry => entry[0] === 'event' && entry[1] === 'page_view')?.[2];
+        assert.equal(config.page_location, 'https://appliedquantitativereasoning.com/grade-tracker');
+        assert.equal(event.page_location, config.page_location);
+        assert.equal(event.page_path, '/grade-tracker');
+        assert.equal(event.page_referrer, '');
+        assert.equal(config.page_referrer, '');
+        report.syntheticAnalytics = 'PASS';
+      } finally { await analytics.close(); }
+      // Audit reflow at a narrower representative viewport.
+      await journey.setViewportSize({width: 320, height: 800});
+      for (const path of ['/grade-tracker', '/quarter-3', '/syllabus.html']) {
+        await journey.goto(origin + path, {waitUntil: 'networkidle'});
+        await journey.addScriptTag({content: axeSource});
+        (report.narrow ??= []).push({path, ...await scanState(journey, path + ' 320px', 'initial')});
+      }
+      const noScript = await browser.newPage({javaScriptEnabled: false});
+      try {
+        for (const path of ['/student-guide', '/quarter-3', '/grade-tracker', '/syllabus.html']) {
+          const response = await noScript.goto(origin + path);
+          assert.equal(response?.status(), 200);
+          assert.equal(await noScript.locator('main h1').count(), 1, path + ': no-script heading');
+          assert.ok(await noScript.locator('main a[href]').count(), path + ': no-script navigation');
+        }
+        report.noScript = 'PASS';
+      } finally { await noScript.close(); }
+    } catch (error) { failures.push('Navigation journey: ' + error.message); }
+    finally { await journey.close(); }
   } finally { await browser.close(); }
 } catch (error) {
   failures.push(`Audit infrastructure: ${error.message}`);
   throw error;
 } finally {
   try { process.kill(-server.pid); } catch { /* preview already exited */ }
-  report.status = failures.length ? 'FAIL' : report.routes.length === routes.length * viewports.length ? 'PASS' : 'INCOMPLETE';
+  finishReport(report, routes.length * viewports.length);
   writeFileSync(output, `${JSON.stringify(report, null, 2)}\n`);
 }
 if (failures.length) { console.error(failures.join('\n')); process.exitCode = 1; }
-else console.log('Accessibility and built-asset regression checks passed. Review timing trends and manual checklist in docs/quality-baseline.md.');
+else if (report.status === 'PASS') console.log('Accessibility and built-asset regression checks passed. Review timing trends and manual checklist in docs/quality-baseline.md.');

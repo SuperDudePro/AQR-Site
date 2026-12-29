@@ -11,20 +11,21 @@ import VocabularyPage from "./VocabularyPage";
 import VocabularyArcade from "./VocabularyArcade";
 import WhyAQR from "./WhyAQR";
 import WhyAI from "./WhyAI";
-import { getRoute, normalizeRoute, SITE_ORIGIN, type Page } from "./routeRegistry";
+import { getRoute, normalizeRoute, publicRoutes, SITE_ORIGIN, type Page } from "./routeRegistry";
 
 export type RouteState = { page: Page; path: string };
 const GA_TRACKING_ID = "G-L6Y4XCS8L7";
 const TRACKED_HOSTS = new Set(["appliedquantitativereasoning.com", "www.appliedquantitativereasoning.com"]);
 let analyticsInitialized = false;
 declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void } }
-function legacyHashToPath(hash: string) { return hash.startsWith("#/") ? normalizeRoute(hash.slice(1)) : null; }
+function legacyHashToUrl(hash: string) { return hash.startsWith("#/") ? new URL(hash.slice(1), window.location.origin) : null; }
+const publicPaths = new Set(publicRoutes.map(({ path }) => path));
 function getRouteState(): RouteState {
-  const legacyPath = legacyHashToPath(window.location.hash);
-  const requestedPath = legacyPath ?? normalizeRoute(window.location.pathname);
+  const legacyUrl = legacyHashToUrl(window.location.hash);
+  const requestedPath = normalizeRoute(legacyUrl?.pathname ?? window.location.pathname);
   // The lab is temporarily unpublished; cached legacy hash links must not open it.
   const path = requestedPath === "/data-detective" ? "/resources" : requestedPath;
-  if (legacyPath || requestedPath !== path) window.history.replaceState({}, "", `${path}${window.location.search}`);
+  if (legacyUrl || requestedPath !== path) window.history.replaceState({}, "", `${path}${legacyUrl?.search || window.location.search}${legacyUrl?.hash || ""}`);
   return { page: getRoute(path).page, path };
 }
 function ensureGoogleAnalytics() {
@@ -32,13 +33,13 @@ function ensureGoogleAnalytics() {
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function gtag(...args: unknown[]) { window.dataLayer?.push(args); };
   window.gtag("js", new Date());
-  window.gtag("config", GA_TRACKING_ID, { send_page_view: false });
+  window.gtag("config", GA_TRACKING_ID, { send_page_view: false, page_location: SITE_ORIGIN + getRoute(window.location.pathname).path, page_referrer: "", allow_google_signals: false, allow_ad_personalization_signals: false });
   analyticsInitialized = true;
 }
 function trackPageView(route: RouteState) {
   if (!TRACKED_HOSTS.has(window.location.hostname.toLowerCase())) return;
   ensureGoogleAnalytics();
-  window.gtag?.("event", "page_view", { page_title: document.title, page_path: `${route.path}${window.location.search}`, page_location: window.location.href, page_referrer: document.referrer, aqr_section: route.page });
+  window.gtag?.("event", "page_view", { page_title: document.title, page_path: getRoute(route.path).path, page_location: SITE_ORIGIN + getRoute(route.path).path, page_referrer: "", aqr_section: route.page });
 }
 function upsertMeta(name: string, content: string) {
   let meta = document.querySelector(`meta[name='${name}']`) as HTMLMetaElement | null;
@@ -51,7 +52,7 @@ function upsertProperty(property: string, content: string) {
   meta.content = content;
 }
 function rewriteLegacyLinks() {
-  document.querySelectorAll<HTMLAnchorElement>("a[href^='#/']").forEach((anchor) => { const href = anchor.getAttribute("href"); if (href) anchor.setAttribute("href", normalizeRoute(href.slice(1))); });
+  document.querySelectorAll<HTMLAnchorElement>("a[href^='#/']").forEach((anchor) => { const href = anchor.getAttribute("href"); if (href) { const url = legacyHashToUrl(href); if (url) anchor.setAttribute("href", normalizeRoute(url.pathname) + url.search + url.hash); } });
 }
 function setChrome(route: RouteState) {
   const meta = getRoute(route.path);
@@ -69,36 +70,56 @@ function setChrome(route: RouteState) {
 function App() {
   const [route, setRoute] = useState<RouteState>(() => getRouteState());
   useEffect(() => {
+    let previousPath = getRouteState().path;
+    let frame = 0;
+    let lastAppliedUrl = "";
     const applyRoute = () => {
       const nextRoute = getRouteState();
+      const currentUrl = window.location.pathname + window.location.search + window.location.hash;
+      if (currentUrl === lastAppliedUrl) return;
+      lastAppliedUrl = currentUrl;
+      const changedPath = nextRoute.path !== previousPath;
+      previousPath = nextRoute.path;
       setRoute(nextRoute); setChrome(nextRoute); trackPageView(nextRoute);
       const fragment = window.location.hash.slice(1);
-      if (!fragment) window.scrollTo({ top: 0, behavior: "auto" });
-      window.requestAnimationFrame(() => {
-        rewriteLegacyLinks();
-        if (fragment) {
-          // Wait until the route has rendered before scrolling to its same-page anchor.
-          window.requestAnimationFrame(() => document.getElementById(fragment)?.scrollIntoView({ block: "start", behavior: "auto" }));
-        }
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        frame = window.requestAnimationFrame(() => {
+          rewriteLegacyLinks();
+          let target: HTMLElement | null = null;
+          if (fragment) {
+            try { target = document.getElementById(decodeURIComponent(fragment)); } catch { /* malformed fragment */ }
+          }
+          if (target) target.scrollIntoView({ block: "start", behavior: "auto" });
+          else if (changedPath) window.scrollTo({ top: 0, behavior: "auto" });
+          if (changedPath) {
+            const destination = target ?? document.querySelector("main");
+            if (destination instanceof HTMLElement) {
+              if (!destination.hasAttribute("tabindex")) destination.setAttribute("tabindex", "-1");
+              destination.focus({ preventScroll: true });
+            }
+          }
+        });
       });
     };
     const handleInternalLink = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as Element | null)?.closest("a") as HTMLAnchorElement | null;
       const href = anchor?.getAttribute("href");
-      if (!href) return;
-      const legacyPath = href.startsWith("#/") ? normalizeRoute(href.slice(1)) : null;
-      const url = href.startsWith("/") && !href.startsWith("//") ? new URL(href, window.location.origin) : null;
-      const nextPath = legacyPath ?? (url ? normalizeRoute(url.pathname) : null);
-      const nextHash = url?.hash ?? "";
-      if (!nextPath || anchor?.hasAttribute("download")) return;
+      if (!href || !anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target.toLowerCase() !== "_self")) return;
+      const url = legacyHashToUrl(href) ?? (href.startsWith("/") && !href.startsWith("//") ? new URL(href, window.location.origin) : null);
+      if (!url) return;
+      const nextPath = normalizeRoute(url.pathname);
+      // Static documents, downloads, and unknown URLs keep native browser navigation.
+      if (!publicPaths.has(nextPath) && nextPath !== "/data-detective") return;
       event.preventDefault();
-      if (nextPath !== normalizeRoute(window.location.pathname) || nextHash !== window.location.hash) window.history.pushState({}, "", nextPath + nextHash);
+      const next = nextPath + url.search + url.hash;
+      if (next !== window.location.pathname + window.location.search + window.location.hash) window.history.pushState({}, "", next);
       applyRoute();
     };
     applyRoute();
     window.addEventListener("popstate", applyRoute); window.addEventListener("hashchange", applyRoute); document.addEventListener("click", handleInternalLink);
-    return () => { window.removeEventListener("popstate", applyRoute); window.removeEventListener("hashchange", applyRoute); document.removeEventListener("click", handleInternalLink); };
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("popstate", applyRoute); window.removeEventListener("hashchange", applyRoute); document.removeEventListener("click", handleInternalLink); };
   }, []);
   useEffect(() => { window.requestAnimationFrame(rewriteLegacyLinks); }, [route.path]);
   return pageElement(route);

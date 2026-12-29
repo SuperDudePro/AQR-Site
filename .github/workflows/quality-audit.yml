@@ -36,6 +36,7 @@ jobs:
           (cd "$RUNNER_TEMP/aqr-usability-baseline" && npm ci && npm run build)
           set -o pipefail
           python3 scripts/verify_calm_dist.py --baseline "$RUNNER_TEMP/aqr-usability-baseline/dist" --candidate dist | tee aqr-usability-report.json
+      - run: node --test scripts/quality-contract.test.mjs
       - run: npm run audit:quality
         env:
           CHROME_PATH: /usr/bin/google-chrome
