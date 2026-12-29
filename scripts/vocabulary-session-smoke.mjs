@@ -130,7 +130,16 @@ try {
         await page.goto(origin, { waitUntil: "networkidle" });
         await page.getByRole("link", { name: "Find AQR Resources" }).click();
         assert.equal(new URL(page.url()).pathname, "/resources", "Homepage resource link should open the finder");
-        assert.ok(await page.getByRole("heading", { name: /Find the AQR page/ }).isVisible());
+        assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 14, "Default resource directory has 14 useful entries");
+        assert.equal(await page.locator("main a[href^='/classroom-posters']").count(), 1, "One poster collection entry only");
+        await page.getByRole("textbox", { name: "Search AQR resources" }).fill("posters");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 1, "Poster search returns just the collection");
+        assert.equal(await page.locator("main .aqr-resource-row").getAttribute("href"), "/classroom-posters");
+        await page.getByRole("textbox", { name: "Search AQR resources" }).fill("");
+        await page.getByRole("combobox", { name: "Filter resource type" }).selectOption("Poster collection");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 1, "Poster type filter returns just the collection");
+        await page.getByRole("combobox", { name: "Filter resource type" }).selectOption("all");
         await page.getByRole("textbox", { name: "Search AQR resources" }).fill("nothing-will-match-99999");
         assert.ok(await page.getByText("No resources match your search. Try different words or choose All resource types.").isVisible());
         await page.getByRole("textbox", { name: "Search AQR resources" }).fill("Student Guide");
