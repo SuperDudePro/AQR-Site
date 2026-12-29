@@ -130,7 +130,16 @@ try {
         await page.goto(origin, { waitUntil: "networkidle" });
         await page.getByRole("link", { name: "Find AQR Resources" }).click();
         assert.equal(new URL(page.url()).pathname, "/resources", "Homepage resource link should open the finder");
-        assert.ok(await page.getByRole("heading", { name: /Find the AQR page/ }).isVisible());
+        assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 14, "Default resource directory has 14 useful entries");
+        assert.equal(await page.locator("main a[href^='/classroom-posters']").count(), 1, "One poster collection entry only");
+        await page.getByRole("textbox", { name: "Search AQR resources" }).fill("posters");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 1, "Poster search returns just the collection");
+        assert.equal(await page.locator("main .aqr-resource-row").getAttribute("href"), "/classroom-posters");
+        await page.getByRole("textbox", { name: "Search AQR resources" }).fill("");
+        await page.getByRole("combobox", { name: "Filter resource type" }).selectOption("Poster collection");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 1, "Poster type filter returns just the collection");
+        await page.getByRole("combobox", { name: "Filter resource type" }).selectOption("all");
         await page.getByRole("textbox", { name: "Search AQR resources" }).fill("nothing-will-match-99999");
         assert.ok(await page.getByText("No resources match your search. Try different words or choose All resource types.").isVisible());
         await page.getByRole("textbox", { name: "Search AQR resources" }).fill("Student Guide");
@@ -148,8 +157,8 @@ try {
         await page.waitForURL(/\/course-overview$/);
         assert.ok(await page.getByRole("heading", { name: "A clear look at how AQR is built." }).isVisible(), "Legacy quarter navigation must update actual page content");
         await page.goto(`${origin}/quarter-2`, { waitUntil: "networkidle" });
-        if (await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("button", { name: /Menu/ }).isVisible()) await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("button", { name: /Menu/ }).click();
-        await page.getByRole("navigation", { name: "Quarter page navigation" }).getByRole("link", { name: "Home" }).click();
+        // The brand is the single primary Home link on quarter pages.
+        await page.locator(".quarter-brand").click();
         await page.waitForURL(new RegExp(origin.replaceAll(".", "\\.") + "/?$"));
         assert.ok(await page.getByRole("heading", { name: /Applied Quantitative Reasoning/i }).count() > 0);
         await checkLayout(page, viewport.name + " student navigation");

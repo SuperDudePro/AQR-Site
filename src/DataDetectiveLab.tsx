@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import ResponsiveNav from "./ResponsiveNav";
+import PrimaryNav from "./PrimaryNav";
 import { detectiveCases } from "./dataDetectiveCases";
 import "./DataDetectiveLab.css";
 
@@ -71,9 +71,7 @@ export default function DataDetectiveLab() {
       <header className="dd-header">
         <div className="dd-wrap dd-topbar">
           <a className="dd-brand" href="/"><strong>AQR</strong><span>Applied Quantitative Reasoning</span></a>
-          <ResponsiveNav className="dd-nav" ariaLabel="Data Detective navigation">
-            <a href="/">Home</a><a href="/quarter-2">Quarter 2</a><a href="/resources">Resources</a><a href="/student-guide">Student Guide</a>
-          </ResponsiveNav>
+          <PrimaryNav className="dd-nav" ariaLabel="Data Detective navigation" />
         </div>
       </header>
       <main id="detective-main" className="dd-wrap dd-main">
@@ -137,7 +135,7 @@ export default function DataDetectiveLab() {
             <details><summary>Show a copyable text summary</summary><pre className="dd-receipt">{receipt()}</pre></details>
           </section>
         )}
-        <p className="dd-footer"><a href="/resources">Back to Resource Finder</a> · Fictional examples for AQR practice only</p>
+        <p className="dd-footer"><a href="/resources">Back to Resource Finder</a> · <a href="/quarter-2">Quarter 2</a> · Fictional examples for AQR practice only</p>
       </main>
     </div>
   );

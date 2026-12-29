@@ -1,4 +1,4 @@
-import ResponsiveNav from "./ResponsiveNav";
+import PrimaryNav from "./PrimaryNav";
 import type { MouseEvent } from "react";
 import "./CourseOverview.css";
 
@@ -12,15 +12,14 @@ const quarterCards: QuarterCard[] = [
   { key: "q4", title: "Quarter 4 - Don't Get Played", shortTitle: "Don't Get Played", dates: "Mar 22 to May 24, 2027", focus: "Short anti-BS, media/data reasoning unit", toolFocus: "Search, source checks, screenshots, Docs/Slides, and AI as a critique assistant rather than an answer machine", miniThemes: ["Claim/evidence critique and misleading displays", "Causation, sampling, risk, source trust, and reasonable belief"], body: "Students practice reading claims, graphs, statistics, sources, and AI output more carefully. The year closes with practical skepticism: what should a reasonable person believe, question, or reject?", href: "/quarter-4" },
 ];
 
-function CourseOverview({ onNavigateHome, onNavigateWhy, onNavigatePosters }: CourseOverviewProps) {
+function CourseOverview({ onNavigateHome, onNavigateWhy }: CourseOverviewProps) {
   const goHome = (event?: MouseEvent<HTMLAnchorElement>) => { if (event) event.preventDefault(); if (onNavigateHome) return onNavigateHome(); window.location.href = "/"; };
   const goWhy = (event?: MouseEvent<HTMLAnchorElement>) => { if (event) event.preventDefault(); if (onNavigateWhy) return onNavigateWhy(); window.location.href = "/why-aqr"; };
-  const goPosters = (event?: MouseEvent<HTMLAnchorElement>) => { if (event) event.preventDefault(); if (onNavigatePosters) return onNavigatePosters(); window.location.href = "/classroom-posters"; };
 
   return (
     <div className="overview-site-shell">
       <a className="overview-skip-link" href="#overview-main-content">Skip to main content</a>
-      <header className="overview-site-header overview-hero"><div className="overview-topbar overview-wrap"><a className="overview-brand" href="/" onClick={goHome}><span className="overview-brand-mark">AQR</span><span className="overview-brand-name">Applied Quantitative Reasoning</span></a><ResponsiveNav className="overview-topnav" ariaLabel="Course Overview navigation"><a href="/" onClick={goHome}>Home</a><a href="/why-aqr" onClick={goWhy}>Why AQR</a><a href="/why-ai">Why AI?</a><a href="/course-overview" aria-current="page">Course Overview</a><a href="/student-guide">Student Guide</a><a href="/vocabulary">Vocabulary</a><a href="/classroom-posters" onClick={goPosters}>Posters</a></ResponsiveNav></div></header>
+      <header className="overview-site-header overview-hero"><div className="overview-topbar overview-wrap"><a className="overview-brand" href="/" onClick={goHome}><span className="overview-brand-mark">AQR</span><span className="overview-brand-name">Applied Quantitative Reasoning</span></a><PrimaryNav className="overview-topnav" ariaLabel="Course Overview navigation" currentPath="/course-overview" onNavigateWhy={goWhy} /></div></header>
       <main className="overview-page" id="overview-main-content">
         <section className="overview-hero overview-hero-main" aria-labelledby="overview-page-title"><div className="overview-wrap overview-hero-inner"><p className="overview-kicker">Course Overview</p><h1 id="overview-page-title">A clear look at how AQR is built.</h1><p className="overview-hero-lead">Applied Quantitative Reasoning is a project-based math elective built around real decisions, real data, real tools, and real communication. This page is the main doorway into the course facts, the year, the quarter plans, the Student Guide, and the vocabulary system. New to the course? Start with <a href="/why-aqr" onClick={goWhy}>what AQR math is and why the pathway exists</a>.</p></div></section>
 

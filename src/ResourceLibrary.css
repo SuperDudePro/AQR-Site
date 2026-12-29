@@ -1,0 +1,24 @@
+/* The finder is a directory, not a gallery. The poster pages keep their gallery layout. */
+.aqr-resource-library .poster-hero-main { padding-bottom: 54px; }
+.aqr-resource-library .poster-hero-inner { padding-top: 28px; }
+.aqr-resource-library .poster-page { min-height: 0; }
+.aqr-resource-library .aqr-resource-section { padding: 48px 0 72px; }
+.aqr-resource-wrap { max-width: 880px; }
+.aqr-resource-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+.aqr-resource-controls label { display: grid; gap: 8px; font-weight: 700; color: #18222c; }
+.aqr-resource-controls input, .aqr-resource-controls select { width: 100%; min-width: 0; min-height: 48px; padding: 10px 12px; border: 1px solid #5b6876; border-radius: 8px; background: #fff; color: #18222c; font: inherit; }
+.aqr-resource-controls input:focus-visible, .aqr-resource-controls select:focus-visible, .aqr-resource-row:focus-visible { outline: 3px solid #00558a; outline-offset: 3px; }
+.aqr-resource-section .aqr-resource-count { font-size: 1rem; font-weight: 500; letter-spacing: normal; margin: 18px 0 40px; color: #344655; }
+.aqr-resource-group + .aqr-resource-group { margin-top: 42px; }
+.aqr-resource-group h3 { margin: 0 0 14px; font-size: 1.45rem; color: #111820; }
+.aqr-resource-group ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid #a0acb6; }
+.aqr-resource-group li { border-bottom: 1px solid #a0acb6; }
+.aqr-resource-row { display: grid; gap: 4px; padding: 16px 8px; min-height: 44px; text-decoration: none; color: #18222c; }
+.aqr-resource-row:hover { background: #eef3f7; }
+.aqr-resource-title { color: #00558a; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; font-size: 1.1rem; }
+.aqr-resource-summary { line-height: 1.6; }
+@media (max-width: 560px) {
+  .aqr-resource-controls { grid-template-columns: 1fr; gap: 12px; }
+  .aqr-resource-library .aqr-resource-section { padding: 32px 0 48px; }
+}
+

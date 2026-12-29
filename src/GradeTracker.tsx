@@ -1,4 +1,4 @@
-import ResponsiveNav from "./ResponsiveNav";
+import PrimaryNav from "./PrimaryNav";
 import "./GradeTracker.css";
 import { GRADE_TRACKER_YOUTUBE_URL } from "./gradeTrackerVideo";
 
@@ -12,9 +12,7 @@ export default function GradeTracker() {
       <header className="poster-site-header poster-hero">
         <div className="poster-topbar poster-wrap">
           <a className="poster-brand" href="/"><span className="poster-brand-mark">AQR</span><span className="poster-brand-name">Applied Quantitative Reasoning</span></a>
-          <ResponsiveNav className="poster-topnav" ariaLabel="Site navigation">
-            <a href="/">Home</a><a href="/why-aqr">Why AQR</a><a href="/course-overview">Course Overview</a><a href="/resources">Resources</a><a href="/grade-tracker" aria-current="page">Grade Tracker</a>
-          </ResponsiveNav>
+          <PrimaryNav className="poster-topnav" ariaLabel="Site navigation" />
         </div>
       </header>
       <main id="tracker-main">
@@ -74,7 +72,6 @@ export default function GradeTracker() {
             <h2 id="tracker-use">How to use the free grade tracker template</h2>
             <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the YouTube walkthrough and public field guide using the fictional scores. The walkthrough references the AQR classroom; public visitors can use the downloads here instead.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
             <p>All downloads are independent public copies. Editing your own workbook cannot change the hosted copy, classroom master, or official grades. Nothing you type in the spreadsheet is submitted to AQR.</p>
-            <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download the grade tracker</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download the illustrated instructions</a></div>
           </div>
         </section>
       </main>

@@ -1,4 +1,4 @@
-import ResponsiveNav from "./ResponsiveNav";
+import PrimaryNav from "./PrimaryNav";
 import "./WhyAQR.css";
 
 type SourceCard = {
@@ -67,16 +67,7 @@ function WhyAQR() {
             <span className="why-brand-name">Applied Quantitative Reasoning</span>
           </a>
 
-          <ResponsiveNav className="why-topnav" ariaLabel="Why AQR navigation">
-            <a href="#/">Home</a>
-            <a href="#/course-overview">Course Overview</a>
-            <a href="/why-ai">Why AI?</a>
-            <a href="#/classroom-posters">Posters</a>
-            <a href="#/contact">Contact</a>
-            <a href="#/why-aqr" aria-current="page">
-              Why AQR
-            </a>
-          </ResponsiveNav>
+          <PrimaryNav className="why-topnav" ariaLabel="Why AQR navigation" currentPath="/why-aqr" />
         </div>
       </header>
 

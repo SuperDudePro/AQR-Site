@@ -26,6 +26,16 @@ jobs:
       - run: npm ci
       - run: node --test aqr-astro/contract.test.mjs
       - run: npm run build:astro:deploy
+      - name: AQR simplification acceptance against original site
+        if: github.event_name == 'pull_request' && github.head_ref == 'wilbert/aqr-calm-437'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -m unittest discover -s scripts -p test_verify_calm_dist.py
+          git worktree add --detach "$RUNNER_TEMP/aqr-usability-baseline" "$BASE_SHA"
+          (cd "$RUNNER_TEMP/aqr-usability-baseline" && npm ci && npm run build)
+          set -o pipefail
+          python3 scripts/verify_calm_dist.py --baseline "$RUNNER_TEMP/aqr-usability-baseline/dist" --candidate dist | tee aqr-usability-report.json
       - run: npm run audit:quality
         env:
           CHROME_PATH: /usr/bin/google-chrome
@@ -41,6 +51,8 @@ jobs:
           name: quality-report
           path: |
             quality-report.json
+            aqr-usability-report.json
             aqr-astro/.work/parity.json
           include-hidden-files: true
           if-no-files-found: ignore
+
