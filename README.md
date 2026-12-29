@@ -15,7 +15,7 @@ Representative pages:
 - `/classroom-posters` and `/classroom-posters/all` — poster collections
 - `/resources` and `/contact` — resource finder and contact page
 
-Add new published pages to the route registry. Do not maintain a separate quality-audit route list: `npm run audit:quality` checks every route in the generated and validated sitemap on both desktop and mobile. The build checks sitemap/registry consistency and prerendered route metadata.
+Add new published pages to the route registry. Do not maintain a separate quality-audit route list: `npm run audit:quality` checks every route in the generated and validated sitemap plus the standalone syllabus on both desktop and mobile. The build checks sitemap/registry consistency and prerendered route metadata.
 
 ## Development
 
