@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run validate:redirects && npm run validate:sitemap && npm run generate:llms && npm run deployment:marker && tsc -b && vite build && npm run prerender && npm run validate:site && npm run validate:discovery && npm run validate:llms-integrity",
+    "build": "npm run test:classroom-examples && npm run validate:redirects && npm run validate:sitemap && npm run generate:llms && npm run deployment:marker && tsc -b && vite build && npm run prerender && npm run validate:site && npm run validate:discovery && npm run validate:llms-integrity",
     "prerender": "TSX_TSCONFIG_PATH=./tsconfig.app.json node --import tsx scripts/prerender-runner.mjs",
     "lint": "eslint .",
     "check": "npm run lint && npm run test:llms-integrity && npm run build",
@@ -22,6 +22,7 @@
     "test:vocabulary": "node scripts/vocabulary-session-smoke.mjs",
     "test:data-detective": "node scripts/data-detective-smoke.mjs",
     "baseline:quality": "node scripts/quality-audit.mjs --record",
+    "test:classroom-examples": "node --test scripts/quarter-classroom-examples.test.mjs",
     "test:llms-integrity": "node --test scripts/aqrlm.test.mjs",
     "validate:llms-integrity": "node --import tsx scripts/validate-llms-integrity.mjs",
     "build:astro:deploy": "npm ci --prefix aqr-astro --include=dev --no-audit --no-fund && node aqr-astro/build.mjs"

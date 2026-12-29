@@ -19,11 +19,11 @@ export default function GradeTracker() {
         <section className="grade-tracker-hero">
           <div className="poster-wrap grade-tracker-hero-grid">
             <div>
-              <p className="poster-kicker">Public classroom resource</p>
-              <h1>Grade Tracker: Know your grade. Plan your next move.</h1>
-              <p className="grade-tracker-lead">A free, downloadable grade tracker spreadsheet that helps students see what they have earned, test realistic what-if grades, and make better decisions about their learning.</p>
-              <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download grade tracker (.xlsx)</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download field guide (PDF)</a></div>
-              <p className="grade-tracker-small">Blank practice template · Excel or Google Sheets · No sign-in or student records required</p>
+              <p className="poster-kicker">Student progress in AQR</p>
+              <h1>How AQR tracks student progress</h1>
+              <p className="grade-tracker-lead">Students use a grade and assignment tracker to see what they have earned, test realistic what-if grades, and decide what to work on next. This page shows how that works.</p>
+              <p className="grade-tracker-small">Current AQR students receive their assigned tracker and instructions in Google Classroom. Official grades are recorded in Infinite Campus.</p>
+              <p className="grade-tracker-lead">See the classroom examples: <a href="/quarter-2#classroom-examples">Quarter 2 (completed)</a> and <a href="/quarter-3#classroom-examples">Quarter 3 (planned)</a>.</p>
             </div>
             <a className="grade-tracker-video-card" href={GRADE_TRACKER_YOUTUBE_URL} aria-label="Watch the AQR Grade Tracker walkthrough on YouTube">
               <div className="grade-tracker-video-thumbnail">
@@ -41,9 +41,9 @@ export default function GradeTracker() {
               <p>Most grade calculators tell students where they stand. AQR's grade tracker helps them think about where they're going. The spreadsheet distinguishes actual evidence from assumptions, models the effect of different choices, and makes the cost of a missed opportunity visible.</p>
             </div>
             <div className="grade-tracker-concepts">
-              <article><h3>Reality</h3><p>Enter earned points, not percentages. Leave future work blank; enter confirmed zeros when appropriate.</p></article>
+              <article><h3>Reality</h3><p>Verify earned scores in Classroom and check official grades in Infinite Campus. Enter earned points, not percentages. Leave unknown scores blank; enter confirmed zeros when appropriate.</p></article>
               <article><h3>What If</h3><p>Predict realistically. Change assumptions when assignments close or correction opportunities disappear.</p></article>
-              <article><h3>Next move</h3><p>Compare the net improvement from realistic choices. Use the tracker to decide what to work on next.</p></article>
+              <article><h3>Next move</h3><p>Compare the realistic net improvement of available tasks. Submit and verify your work, then update REALITY when the score posts.</p></article>
             </div>
             <blockquote className="grade-tracker-quote">A spreadsheet filled with well-meaning lies is useless.</blockquote>
           </div>
@@ -51,10 +51,10 @@ export default function GradeTracker() {
         <section className="poster-section" aria-labelledby="try-tracker">
           <div className="poster-wrap grade-tracker-example">
             <div>
-              <h2 id="try-tracker">Try the grade tracker with an example</h2>
-              <p>The downloadable example uses AQR's 4,000-point quarter: eight Catchers worth 320 each (best five count), four 150-point Formatives, and six 300-point Summatives. It also includes separate bonus columns.</p>
+              <h2 id="try-tracker">A worked example from AQR</h2>
+              <p>The public sample models a 4,000-point quarter: eight Catchers worth 320 each (best five count), four 150-point Formatives, and six 300-point Summatives. It also includes separate bonus columns.</p>
               <p>Start by predicting half the normal points for every assignment, assuming every assignment will be submitted. Notice that completing the final feedback survey earns 320 points in this example. Then enter two actual results and account for a missed assignment. Look at how the forecast changes.</p>
-              <p>This is a model from a real high school classroom, not a universal grading policy. Adapt the rules and point values to your own course.</p>
+              <p>This example illustrates the tracker’s approach, not the current quarter’s assignment list or an official grade.</p>
             </div>
             <div className="grade-tracker-table-wrap">
               <table><caption>One continuous example — invented scores</caption><thead><tr><th scope="col">Scenario</th><th scope="col">Points earned</th><th scope="col">Forecast</th></tr></thead><tbody>
@@ -69,9 +69,12 @@ export default function GradeTracker() {
         </section>
         <section className="poster-section poster-section-silver" aria-labelledby="tracker-use">
           <div className="poster-wrap grade-tracker-use">
-            <h2 id="tracker-use">How to use the free grade tracker template</h2>
-            <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the YouTube walkthrough and public field guide using the fictional scores. The walkthrough references the AQR classroom; public visitors can use the downloads here instead.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
-            <p>All downloads are independent public copies. Editing your own workbook cannot change the hosted copy, classroom master, or official grades. Nothing you type in the spreadsheet is submitted to AQR.</p>
+            <h2 id="tracker-use">Explore the optional blank practice example</h2>
+            <p>The generic spreadsheet and field guide below illustrate the tracking method independently of quarter assignments. They are not the files currently distributed in class.</p>
+            <div className="poster-file-actions grade-tracker-actions"><a href="/grade-tracker/aqr-grade-tracker.xlsx" download>Download grade tracker (.xlsx)</a><a href="/grade-tracker/aqr-grade-tracker-field-guide.pdf" download>Download field guide (PDF)</a></div>
+            <p className="grade-tracker-small">Public blank example and field guide · Excel or Google Sheets · No student records</p>
+            <ol><li>Download the blank spreadsheet. Open in Excel or upload and open as a personal copy in Google Sheets.</li><li>Follow the YouTube walkthrough and public field guide using the fictional scores.</li><li>Keep actual grades separate from predictions. Match predictions to actual scores when work is finished.</li><li>Compare two possible next actions. Check the assumptions before trusting the result.</li></ol>
+            <p>These are independent public examples, not live classroom trackers. Editing a copy cannot change the classroom master or official grades. Current students use the assigned files in Google Classroom.</p>
           </div>
         </section>
       </main>

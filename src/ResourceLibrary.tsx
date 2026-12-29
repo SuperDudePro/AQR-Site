@@ -7,10 +7,10 @@ const coreResources = [
   { group: "Course information", title: "Why AI?", kind: "Course page", href: "/why-ai", summary: "AQR's position on using AI without surrendering student understanding, judgment, or responsibility." },
   { group: "Course information", title: "Course Overview", kind: "Course page", href: "/course-overview", summary: "The year structure, major projects, focus windows, tools, and expectations." },
   { group: "Course information", title: "2026–27 Course Syllabus", kind: "Course information", href: "https://appliedquantitativereasoning.com/syllabus.html", summary: "Student-facing AQR syllabus with grading, Weekly Catchers, technology, attendance, tardy, cell phone, revision, materials, and course expectations." },
-  { group: "Course information", title: "Student Guide", kind: "Student resource", href: "/student-guide", summary: "Classroom routines, progress expectations, responsible tool use, discussion norms, language support, and getting help." },
-  { group: "Student tools", title: "Free Grade Tracker Spreadsheet", kind: "Classroom tool", href: "/grade-tracker", summary: "Explore the AQR grade tracker, download the spreadsheet and field guide, watch a video tutorial, and learn how what-if grade calculations support honest decision-making." },
-  { group: "Student tools", title: "Vocabulary Arcade", kind: "Student practice", href: "/vocabulary/arcade", summary: "Practice core and Quarter 1–4 words through Quick Quiz, Match Pairs, and Mystery Word; keep one combined practice session." },
-  { group: "Student tools", title: "AQR Vocabulary", kind: "Student resource", href: "/vocabulary", summary: "Core AQR language and Quarter 1 through Quarter 4 vocabulary sections using one consistent entry format." },
+  { group: "Course information", title: "Student Guide", kind: "Student resource", href: "/student-guide", summary: "See how AQR students work, show progress, use tools responsibly, and receive support." },
+  { group: "Classroom tools and examples", title: "How AQR Tracks Progress", kind: "Classroom tool", href: "/grade-tracker", summary: "See the grade and assignment tracker, explore a blank spreadsheet example and field guide, and learn how what-if grades support honest decision-making." },
+  { group: "Classroom tools and examples", title: "Vocabulary Arcade", kind: "Student practice", href: "/vocabulary/arcade", summary: "Practice core and Quarter 1–4 words through Quick Quiz, Match Pairs, and Mystery Word; keep one combined practice session." },
+  { group: "Classroom tools and examples", title: "AQR Vocabulary", kind: "Student resource", href: "/vocabulary", summary: "Core AQR language and Quarter 1 through Quarter 4 vocabulary sections using one consistent entry format." },
   { group: "Quarter plans", title: "Quarter 1 — Know Yourself", kind: "Quarter", href: "/quarter-1", summary: "Learner profile, personalized support, measurement, misleading claims, and revision." },
   { group: "Quarter plans", title: "Quarter 2 — Track Yourself", kind: "Quarter", href: "/quarter-2", summary: "Self-tracking, surveys, data displays, claims, sampling, bias, and causation." },
   { group: "Quarter plans", title: "Quarter 3 — Build a Decision Tool", kind: "Quarter", href: "/quarter-3", summary: "Criteria, tradeoffs, assumptions, weighting, risk, cost, uncertainty, and testing." },
@@ -31,14 +31,14 @@ export default function ResourceLibrary() {
 
   const filtering = normalizedQuery !== "" || kind !== "all";
   const sections = filtering ? [{ title: "Matching resources", items: matches }] :
-    ["Student tools", "Course information", "Quarter plans", "Classroom materials"].map((title) => ({ title, items: resources.filter((resource) => resource.group === title) }));
+    ["Classroom tools and examples", "Course information", "Quarter plans", "Classroom materials"].map((title) => ({ title, items: resources.filter((resource) => resource.group === title) }));
 
   return (
     <div className="poster-site-shell aqr-resource-library">
       <a className="poster-skip-link" href="#resource-main-content">Skip to main content</a>
       <header className="poster-site-header poster-hero"><div className="poster-topbar poster-wrap"><a className="poster-brand" href="/"><span className="poster-brand-mark">AQR</span><span className="poster-brand-name">Applied Quantitative Reasoning</span></a><PrimaryNav className="poster-topnav" ariaLabel="Resource navigation" currentPath="/resources" /></div></header>
       <main className="poster-page" id="resource-main-content">
-        <section className="poster-hero poster-hero-main"><div className="poster-wrap poster-hero-inner"><h1>AQR Resources</h1><p className="poster-hero-lead">Course information, student tools, quarter plans, and classroom posters.</p></div></section>
+        <section className="poster-hero poster-hero-main"><div className="poster-wrap poster-hero-inner"><h1>AQR Resources</h1><p className="poster-hero-lead">Course information, student tools and examples, quarter plans, and classroom posters.</p></div></section>
         <section className="poster-section poster-section-silver aqr-resource-section" aria-labelledby="resource-results-title">
           <div className="poster-wrap aqr-resource-wrap">
             <div className="aqr-resource-controls"><label>Search<input aria-label="Search AQR resources" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Sampling, AI, tradeoffs…" /></label><label>Type<select aria-label="Filter resource type" value={kind} onChange={(event) => setKind(event.target.value)}><option value="all">All resource types</option>{kinds.map((item) => <option key={item} value={item}>{item}</option>)}</select></label></div>
@@ -59,4 +59,3 @@ export default function ResourceLibrary() {
     </div>
   );
 }
-

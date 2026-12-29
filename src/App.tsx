@@ -71,17 +71,29 @@ function App() {
   useEffect(() => {
     const applyRoute = () => {
       const nextRoute = getRouteState();
-      setRoute(nextRoute); setChrome(nextRoute); trackPageView(nextRoute); window.scrollTo({ top: 0, behavior: "auto" }); window.requestAnimationFrame(rewriteLegacyLinks);
+      setRoute(nextRoute); setChrome(nextRoute); trackPageView(nextRoute);
+      const fragment = window.location.hash.slice(1);
+      if (!fragment) window.scrollTo({ top: 0, behavior: "auto" });
+      window.requestAnimationFrame(() => {
+        rewriteLegacyLinks();
+        if (fragment) {
+          // Wait until the route has rendered before scrolling to its same-page anchor.
+          window.requestAnimationFrame(() => document.getElementById(fragment)?.scrollIntoView({ block: "start", behavior: "auto" }));
+        }
+      });
     };
     const handleInternalLink = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = (event.target as Element | null)?.closest("a") as HTMLAnchorElement | null;
       const href = anchor?.getAttribute("href");
       if (!href) return;
-      const nextPath = href.startsWith("#/") ? normalizeRoute(href.slice(1)) : href.startsWith("/") && !href.startsWith("//") ? normalizeRoute(href) : null;
+      const legacyPath = href.startsWith("#/") ? normalizeRoute(href.slice(1)) : null;
+      const url = href.startsWith("/") && !href.startsWith("//") ? new URL(href, window.location.origin) : null;
+      const nextPath = legacyPath ?? (url ? normalizeRoute(url.pathname) : null);
+      const nextHash = url?.hash ?? "";
       if (!nextPath || anchor?.hasAttribute("download")) return;
       event.preventDefault();
-      if (nextPath !== normalizeRoute(window.location.pathname)) window.history.pushState({}, "", nextPath);
+      if (nextPath !== normalizeRoute(window.location.pathname) || nextHash !== window.location.hash) window.history.pushState({}, "", nextPath + nextHash);
       applyRoute();
     };
     applyRoute();
