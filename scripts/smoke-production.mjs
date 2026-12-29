@@ -84,6 +84,26 @@ assert.ok(urls.length >= config.minimumSitemapUrls, `sitemap has only ${urls.len
 assert.ok(urls.every((url) => url.origin === origin && !url.search && !url.hash), 'sitemap contains a noncanonical URL');
 const paths = new Set(urls.map((url) => normalize(url.pathname)));
 for (const path of config.routes) assert.ok(paths.has(path), `${path}: absent from sitemap`);
+// Pull requests probe the current base deployment, where the lab may still be published.
+if (process.env.EXPECT_RETIRED_ROUTES === '1') {
+  assert.ok(!paths.has('/data-detective'), 'Retired lab remains in sitemap');
+  const llms = await get(`${origin}/llms.txt`);
+  assert.equal(llms.status, 200);
+  assert.doesNotMatch(await llms.text(), /\/data-detective\b/i, 'Retired lab remains in AI discovery index');
+  for (const path of ['/data-detective', '/data-detective/']) {
+    const unavailable = await get(absolute(path));
+    assert.equal(unavailable.status, 404, `${path}: retired route should return 404`);
+    const html = await unavailable.text();
+    assert.doesNotMatch(html, /Data Detective Lab|The incomplete tracking log/i);
+    assert.match(html, /content=["']noindex, follow["']/i, 'Retired URL should be nonindexable');
+  }
+  for (const path of ['/', '/resources']) {
+    const page = await get(absolute(path));
+    assert.equal(page.status, 200);
+    assert.doesNotMatch(await page.text(), /href=["'][^"']*\/data-detective(?:[/?#"']|$)/i);
+  }
+  console.log('Retired Data Detective Lab is absent from discovery and public links; old direct URLs return nonindexable 404.');
+}
 if (config.articlePrefix) {
   const articlePath = [...paths].find((path) => path.startsWith(config.articlePrefix));
   assert.ok(articlePath, `no ${config.articlePrefix} article in sitemap`);

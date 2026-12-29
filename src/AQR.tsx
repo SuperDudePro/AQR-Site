@@ -37,7 +37,6 @@ function AQR() {
             <h2 id="aqr-tools-title">Student tools</h2>
             <ul role="list">
               <li><a href="/grade-tracker">Free Grade Tracker</a><p>Track progress and explore what-if grades.</p></li>
-              <li><a href="/data-detective">Data Detective Lab</a><p>Practice evaluating data and evidence.</p></li>
               <li><a href="/vocabulary">AQR Vocabulary</a><p>Review terms from each quarter.</p></li>
               <li><a href="/vocabulary/arcade">Play Vocabulary Arcade</a><p>Practice course vocabulary through games.</p></li>
             </ul>

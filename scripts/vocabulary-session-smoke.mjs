@@ -131,8 +131,11 @@ try {
         await page.getByRole("link", { name: "Find AQR Resources" }).click();
         assert.equal(new URL(page.url()).pathname, "/resources", "Homepage resource link should open the finder");
         assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());
-        assert.equal(await page.locator("main .aqr-resource-row").count(), 14, "Default resource directory has 14 useful entries");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 13, "Default resource directory has 13 useful entries");
         assert.equal(await page.locator("main a[href^='/classroom-posters']").count(), 1, "One poster collection entry only");
+        assert.equal(await page.locator("main a[href='/data-detective']").count(), 0, "Retired lab is not discoverable");
+        await page.getByRole("textbox", { name: "Search AQR resources" }).fill("Data Detective");
+        assert.equal(await page.locator("main .aqr-resource-row").count(), 0, "Retired lab is absent from search");
         await page.getByRole("textbox", { name: "Search AQR resources" }).fill("posters");
         assert.equal(await page.locator("main .aqr-resource-row").count(), 1, "Poster search returns just the collection");
         assert.equal(await page.locator("main .aqr-resource-row").getAttribute("href"), "/classroom-posters");
@@ -162,7 +165,11 @@ try {
         await page.waitForURL(new RegExp(origin.replaceAll(".", "\\.") + "/?$"));
         assert.ok(await page.getByRole("heading", { name: /Applied Quantitative Reasoning/i }).count() > 0);
         await checkLayout(page, viewport.name + " student navigation");
-        console.log(`${viewport.name}: student resource discovery, search empty state, and quarter navigation passed`);
+        assert.equal(await page.locator("main a[href='/data-detective']").count(), 0, "Homepage does not advertise retired lab");
+        await page.goto(`${origin}/#/data-detective`, { waitUntil: "networkidle" });
+        await page.waitForURL(`${origin}/resources`);
+        assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());
+        console.log(`${viewport.name}: student resource discovery, hidden lab, search empty state, and quarter navigation passed`);
       } finally {
         await page.close();
       }

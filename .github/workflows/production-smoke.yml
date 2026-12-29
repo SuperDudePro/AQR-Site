@@ -29,4 +29,5 @@ jobs:
         env:
           DEPLOY_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           SMOKE_BROWSER: '1'
+          EXPECT_RETIRED_ROUTES: ${{ github.event_name != 'pull_request' && '1' || '0' }}
           EXPECT_ENFORCED_CSP: ${{ github.event_name == 'push' && '1' || '0' }}

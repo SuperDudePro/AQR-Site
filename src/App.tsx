@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import AQR from "./AQR";
 import GradeTracker from "./GradeTracker";
-import DataDetectiveLab from "./DataDetectiveLab";
 import ClassroomPosters from "./ClassroomPosters";
 import ContactPage from "./ContactPage";
 import CourseOverview from "./CourseOverview";
@@ -22,8 +21,10 @@ declare global { interface Window { dataLayer?: unknown[]; gtag?: (...args: unkn
 function legacyHashToPath(hash: string) { return hash.startsWith("#/") ? normalizeRoute(hash.slice(1)) : null; }
 function getRouteState(): RouteState {
   const legacyPath = legacyHashToPath(window.location.hash);
-  if (legacyPath) window.history.replaceState({}, "", `${legacyPath}${window.location.search}`);
-  const path = normalizeRoute(window.location.pathname);
+  const requestedPath = legacyPath ?? normalizeRoute(window.location.pathname);
+  // The lab is temporarily unpublished; cached legacy hash links must not open it.
+  const path = requestedPath === "/data-detective" ? "/resources" : requestedPath;
+  if (legacyPath || requestedPath !== path) window.history.replaceState({}, "", `${path}${window.location.search}`);
   return { page: getRoute(path).page, path };
 }
 function ensureGoogleAnalytics() {
@@ -109,7 +110,6 @@ export function pageElement(route: RouteState) {
   if (route.page === "posters") return <ClassroomPosters currentHash={`#${route.path}`} />;
   if (route.page === "resources") return <ResourceLibrary />;
   if (route.page === "gradeTracker") return <GradeTracker />;
-  if (route.page === "dataDetective") return <DataDetectiveLab />;
   if (route.page === "contact") return <ContactPage />;
   if (route.page === "q1") return <QuarterDetail quarter="q1" />;
   if (route.page === "q2") return <QuarterDetail quarter="q2" />;
