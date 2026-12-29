@@ -1,6 +1,7 @@
 import PrimaryNav from "./PrimaryNav";
 import type { MouseEvent } from "react";
 import "./QuarterDetail.css";
+import QuarterClassroomExamples from "./QuarterClassroomExamples";
 
 type QuarterPageKey = "q1" | "q2" | "q3" | "q4";
 
@@ -82,7 +83,7 @@ const quarterDetails: Record<QuarterPageKey, QuarterDetailRecord> = {
     key: "q2",
     title: "Quarter 2 — Track Yourself",
     navLabel: "Quarter 2",
-    dates: "Oct 19 to Dec 17, 2026",
+    dates: "Oct 19–Dec 17, 2026 · Regular work closed Dec 18",
     focus: "Time-use questions, spreadsheet investigations, and evidence-based conclusions",
     purpose:
       "Quarter 2 starts with students estimating, reconstructing, and trying to track their time. That real attempt reveals how messy measurement can be. Students then work with supplied datasets, including clearly labeled fictional examples, to inspect, calculate, repair, compare, and interpret numbers.",
@@ -125,7 +126,7 @@ const quarterDetails: Record<QuarterPageKey, QuarterDetailRecord> = {
     key: "q3",
     title: "Quarter 3 — Build a Decision Tool / App",
     navLabel: "Quarter 3",
-    dates: "Jan 6 to Mar 11, 2027",
+    dates: "Jan 11–Mar 11, 2027 · Planned instruction",
     focus: "Student-built decision tool, app-like workflow, or Gem",
     purpose:
       "Quarter 3 is the second major build quarter. Students create a decision-support tool, app-like workflow, or Gem that helps a real user compare options and make a clearer recommendation.",
@@ -349,6 +350,7 @@ function QuarterDetail({ quarter, onNavigateHome, onNavigateOverview }: QuarterD
             </div>
           </div>
         </section>
+        {(quarter === "q2" || quarter === "q3") && <QuarterClassroomExamples quarter={quarter} />}
       </main>
 
       <footer className="quarter-footer">

@@ -34,9 +34,9 @@ function AQR() {
 
         <section className="aqr-home-student" aria-labelledby="aqr-tools-title">
           <div className="aqr-wrap aqr-home-tools">
-            <h2 id="aqr-tools-title">Student tools</h2>
+            <h2 id="aqr-tools-title">Classroom tools and examples</h2>
             <ul role="list">
-              <li><a href="/grade-tracker">Free Grade Tracker</a><p>Track progress and explore what-if grades.</p></li>
+              <li><a href="/grade-tracker">How AQR tracks progress</a><p>See the grade and assignment tracker in action.</p></li>
               <li><a href="/vocabulary">AQR Vocabulary</a><p>Review terms from each quarter.</p></li>
               <li><a href="/vocabulary/arcade">Play Vocabulary Arcade</a><p>Practice course vocabulary through games.</p></li>
             </ul>
@@ -79,4 +79,3 @@ function AQR() {
 }
 
 export default AQR;
-

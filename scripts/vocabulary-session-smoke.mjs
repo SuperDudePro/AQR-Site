@@ -131,6 +131,7 @@ try {
         await page.getByRole("link", { name: "Find AQR Resources" }).click();
         assert.equal(new URL(page.url()).pathname, "/resources", "Homepage resource link should open the finder");
         assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());
+        assert.match(await page.locator("main a[href='/grade-tracker']").innerText(), /How AQR Tracks Progress/);
         assert.equal(await page.locator("main .aqr-resource-row").count(), 13, "Default resource directory has 13 useful entries");
         assert.equal(await page.locator("main a[href^='/classroom-posters']").count(), 1, "One poster collection entry only");
         assert.equal(await page.locator("main a[href='/data-detective']").count(), 0, "Retired lab is not discoverable");
@@ -149,6 +150,32 @@ try {
         await page.getByRole("link", { name: /Student Guide.*Open resource/s }).click();
         assert.equal(new URL(page.url()).pathname, "/student-guide");
         assert.ok(await page.getByRole("link", { name: "Find it in the AQR Resource Finder" }).isVisible());
+        assert.match(await page.locator(".guide-hero").innerText(), /Google Classroom.*Infinite Campus/s);
+        await page.getByRole("link", { name: "how AQR tracks progress" }).click();
+        await page.waitForURL(`${origin}/grade-tracker`);
+        assert.ok(await page.getByRole("heading", { name: "How AQR tracks student progress", exact: true }).isVisible());
+        assert.match(await page.locator(".grade-tracker-hero").innerText(), /Google Classroom.*Infinite Campus.*Quarter 2.*Quarter 3/s);
+        assert.equal(await page.getByRole("link", { name: "Download grade tracker (.xlsx)" }).getAttribute("href"), "/grade-tracker/aqr-grade-tracker.xlsx");
+        assert.equal(await page.getByRole("link", { name: "Download field guide (PDF)" }).getAttribute("href"), "/grade-tracker/aqr-grade-tracker-field-guide.pdf");
+        await checkLayout(page, viewport.name + " public grade tracker example");
+        for (const quarter of ["2", "3"]) {
+          await page.goto(`${origin}/grade-tracker`, { waitUntil: "networkidle" });
+          await page.getByRole("link", { name: quarter === "2" ? "Quarter 2 (completed)" : "Quarter 3 (planned)" }).click();
+          await page.waitForURL(`${origin}/quarter-${quarter}#classroom-examples`);
+          const examples = page.locator("#classroom-examples");
+          assert.ok(await examples.getByRole("heading", { name: `What students see in Q${quarter}` }).isVisible());
+          assert.equal(await examples.locator("details").count(), 3, "One details disclosure per classroom document");
+          assert.equal(await examples.locator("details[open]").count(), 0, "Documents start collapsed");
+          assert.equal(await examples.locator("input, textarea, iframe, a[href]").count(), 0, "No editable scores, embeds or live classroom links");
+          for (const title of ["Course roadmap", "Assignment checklist", "Blank grade and assignment tracker"]) {
+            await examples.getByText(title, { exact: true }).click();
+            await checkLayout(page, viewport.name + " Q" + quarter + " " + title);
+          }
+          assert.equal(await examples.locator("details[open]").count(), 3);
+          assert.equal(await examples.locator(".classroom-example-empty td").count(), quarter === "3" ? 42 : 36, "Reality and What If have only blank score cells");
+          assert.equal(await examples.locator(".classroom-example-empty td").first().textContent(), "Blank — no entry");
+        }
+        await page.goto(`${origin}/student-guide`, { waitUntil: "networkidle" });
         await page.getByRole("link", { name: "Find it in the AQR Resource Finder" }).click();
         assert.equal(new URL(page.url()).pathname, "/resources");
         await page.goto(`${origin}/quarter-2`, { waitUntil: "networkidle" });
@@ -166,6 +193,7 @@ try {
         assert.ok(await page.getByRole("heading", { name: /Applied Quantitative Reasoning/i }).count() > 0);
         await checkLayout(page, viewport.name + " student navigation");
         assert.equal(await page.locator("main a[href='/data-detective']").count(), 0, "Homepage does not advertise retired lab");
+        assert.ok(await page.getByRole("link", { name: "How AQR tracks progress", exact: true }).isVisible());
         await page.goto(`${origin}/#/data-detective`, { waitUntil: "networkidle" });
         await page.waitForURL(`${origin}/resources`);
         assert.ok(await page.getByRole("heading", { name: "AQR Resources", exact: true }).isVisible());

@@ -22,7 +22,9 @@ const sections = [
     title: "Do real work and show progress",
     lead: "AQR rewards demonstrated reasoning, completed assessments, honest evidence, and improvement through feedback. Waiting for a perfect project is not a substitute for submitting the assigned work.",
     items: [
-      "Complete the actual Classroom assessments and checkpoints; use the Daily Brief and your Grade Tracker to see what comes next.",
+      "Complete the assessments and checkpoints assigned in Google Classroom; use the Daily Brief and the assigned grade and assignment tracker to see what comes next.",
+      "Verify earned scores in Google Classroom and check official grades in Infinite Campus. Enter earned points in REALITY and honest forecasts in WHAT IF; leave unknown scores blank until verified.",
+      "Compare available tasks by realistic improvement and learning value. Submit and verify your work, then update REALITY when the score posts.",
       "Submit partial but real work instead of disappearing when the full task is not finished.",
       "Use screenshots, drafts, tables, notes, prototypes, and short explanations as proof of progress.",
       "Use the Learning Catcher to show honest evidence of your work and progress.",
@@ -54,7 +56,7 @@ const sections = [
       "Agree, disagree, question, or extend an idea with a reason.",
       "Use the vocabulary, sentence starters, visuals, models, translations, and organizers provided.",
       "Respond through writing, speaking, visuals, tables, screenshots, or digital artifacts when the task allows it.",
-      "When you get stuck, start with the permanent AQR Help Gem to find the right resource, then use that day's Q1D# or Q2D# Help Gem when available. Your classroom work and protected answers stay your responsibility.",
+      "When you get stuck, use the help resources linked in Google Classroom for the current lesson. Your classroom work stays your responsibility.",
       "If you are still stuck, ask for a conference, model, chunked next step, or clarification before giving up.",
       "Use extension choices to deepen the reasoning, not just add decoration.",
     ],
@@ -62,13 +64,12 @@ const sections = [
   {
     id: "graduation",
     number: "05",
-    title: "Math graduation option and Q1 recovery",
-    lead: "AQR offers two different things: an approved way to demonstrate the district's math graduation competency and an independent route to recover an unsuccessful first quarter.",
+    title: "Math graduation option and course credit",
+    lead: "Demonstrating the district's math graduation competency is distinct from earning math course credits or recovering credit.",
     items: [
       "The district-approved AQR Quarter 1 performance task provides a Mathematics Menu of Options pathway. Regular Quarter 2–4 assessments and credit recovery should not be assumed to satisfy that separate requirement.",
       "For the approved performance task, the documented C-level (70%) threshold and separate Infinite Campus recording are required. Passing the AQR course alone is not a Menu of Options record.",
-      "Students who did not pass Q1 can complete independent recovery and show their work in a teacher Final Check. Successful Q1 recovery is capped at a D; it does not automatically meet the C-level Menu of Options threshold.",
-      "Current AQR students: in Google Classroom, open Classwork → Credit Recovery → AQR Q1 Recovery - Student Start Here. Follow the posted steps and deadline; the Gem Directory is also near the top of Classroom.",
+      "For current credit recovery options and procedures, students should follow school guidance or consult their teacher or counselor.",
     ],
   },
 ];
@@ -89,7 +90,7 @@ export default function StudentGuide() {
           <div className="guide-wrap guide-hero-inner">
             <p className="guide-kicker">Student Guide</p>
             <h1>How to work, make progress, and get support in AQR.</h1>
-            <p className="guide-hero-lead">One page for the routines, supports, and expectations students actually need. The goal is not more rules. The goal is a class that is clear, usable, and hard to get lost in.</p>
+            <p className="guide-hero-lead">A public look at the routines, supports, and expectations that make AQR predictable. Students receive their current assignments, course materials, and submission instructions through Google Classroom; official grades are recorded in Infinite Campus.</p>
             <p className="guide-hero-lead">Looking for a course page, quarter plan, vocabulary, or classroom poster? <a href="/resources">Find it in the AQR Resource Finder</a>.</p>
             <nav className="guide-jump-links" aria-label="Jump to a guide section">
               {sections.map((section) => <a key={section.id} href={`#${section.id}`}>{section.number} {section.title}</a>)}
@@ -111,7 +112,7 @@ export default function StudentGuide() {
               <div className="guide-section-copy">
                 <p className="guide-section-number">{section.number}</p>
                 <h2 id={`${section.id}-title`}>{section.title}</h2>
-                <p>{section.lead}</p>
+                <p>{section.lead}{section.id === "progress" && <> See <a href="/grade-tracker">how AQR tracks progress</a>, with blank public examples of the materials students use.</>}</p>
               </div>
               <ul className="guide-checklist">
                 {section.items.map((item) => <li key={item}>{item}</li>)}
