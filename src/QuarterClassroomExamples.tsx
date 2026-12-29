@@ -58,6 +58,7 @@ export default function QuarterClassroomExamples({ quarter }: { quarter: PublicQ
             <div className="classroom-example-body">
               <h3>{example.quarter} assignment checklist · {example.year}</h3>
               <p>{example.checklistNote}</p>
+              {example.checklist.some(row => row.some(cell => cell.includes("*"))) && <p>* Tentative date or window; confirm in Google Classroom.</p>}
               <DocumentTable caption={example.quarter + " classroom checklist, unfilled public example"} headers={example.checklistHeaders} rows={example.checklist} checklist />
             </div>
           </details>
